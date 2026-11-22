@@ -13,6 +13,8 @@
         </div>
       }
 
+      <app-google-sign-in [signup]="true"></app-google-sign-in>
+
       <label class="field-label" for="name">Nombre</label>
       <div class="form-group input-icon">
         <input id="name" type="text" autocomplete="given-name" formControlName="name" placeholder="Tu nombre" [attr.aria-invalid]="showError('name') || !!fieldServerError['name']" aria-describedby="name-error" />
@@ -80,7 +82,6 @@
       </div>
 
       <button class="base-button" type="submit" [disabled]="isLoading || !termsAccepted">{{ isLoading ? 'Creando cuenta…' : 'Crear cuenta' }}</button>
-      <app-google-sign-in [signup]="true"></app-google-sign-in>
       <div class="secondary-actions">
         <button type="button" class="link" (click)="toLogin()">¿Ya tenés cuenta? Ingresar</button>
       </div>

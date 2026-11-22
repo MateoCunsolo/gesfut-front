@@ -16,6 +16,8 @@
         }
       </div>
 
+      <app-google-sign-in></app-google-sign-in>
+
       <label class="field-label" for="email">Correo electrónico</label>
       <div class="form-group input-icon">
         <input id="email" type="email" autocomplete="username" inputmode="email" formControlName="email" placeholder="nombre@correo.com" [attr.aria-invalid]="showError('email')" aria-describedby="login-email-error" />
@@ -44,7 +46,6 @@
       </div>
 
       <button class="base-button" type="submit" [disabled]="isLoading">{{ isLoading ? 'Ingresando…' : 'Ingresar' }}</button>
-      <app-google-sign-in></app-google-sign-in>
 
       <div class="secondary-actions">
         <button type="button" class="link" (click)="toForgotPassword()">Olvidé mi contraseña</button>
