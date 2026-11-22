@@ -66,6 +66,10 @@ interface Step { id: string; title: string; help: string; done: boolean; }
     .guide { margin: 0 0 20px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
     header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
     h2 { font-size: 1.9rem; margin: 4px 0 0; }
+    /* D1: «Ocultar guía» como ghost de la app (no el boton nativo). */
+    .text-action { flex: 0 0 auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--primary-color); font: inherit; font-size: 1.4rem; font-weight: 700; cursor: pointer; }
+    .text-action:hover { background: var(--primary-soft); }
+    .text-action:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 3px; }
     ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
     li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
     li:first-child { border-top: 0; }

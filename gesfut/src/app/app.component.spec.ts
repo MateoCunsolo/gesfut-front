@@ -18,6 +18,12 @@ class PwaStub {}
 @Component({ selector: 'router-outlet', standalone: true, template: '' })
 class OutletStub {}
 
+@Component({ selector: 'app-admin-sidebar', standalone: true, template: '' })
+class SidebarStub {}
+
+@Component({ selector: 'app-admin-topbar', standalone: true, template: '' })
+class TopbarStub {}
+
 describe('AppComponent', () => {
   let getCurrentUser: jasmine.Spy;
   let expireSession: jasmine.Spy;
@@ -34,7 +40,7 @@ describe('AppComponent', () => {
         { provide: AlertService, useValue: { errorAlert: jasmine.createSpy('errorAlert') } },
       ],
     }).overrideComponent(AppComponent, {
-      set: { imports: [HeaderStub, FooterStub, PwaStub, OutletStub] },
+      set: { imports: [HeaderStub, FooterStub, PwaStub, OutletStub, SidebarStub, TopbarStub] },
     }).compileComponents();
 
     sessionStorage.clear();

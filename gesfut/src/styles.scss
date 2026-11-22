@@ -410,3 +410,18 @@ app-root .title {margin-bottom:12px;}
 @media(max-width:575px){.swal2-popup{width:300px!important;padding:16px!important;}.swal2-popup.swal2-toast{width:300px!important;}.swal2-container.container-toast{top:auto!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;left:0!important;right:0!important;width:100%!important;height:auto!important;grid-template-columns:1fr;grid-template-rows:auto;}.swal2-container.container-toast .swal2-toast{grid-column:1!important;justify-self:center;}.swal2-popup .swal2-actions button{flex:1 1 110px;}}
 
 .swal2-popup .swal2-icon.swal2-info,.swal2-popup .swal2-icon.swal2-question {color:var(--primary-color);border-color:var(--primary-color);} .swal2-popup .swal2-icon.swal2-error {color:var(--error-color);border-color:var(--error-color);} .swal2-popup .swal2-error [class^=swal2-x-mark-line] {background:var(--error-color);} .swal2-popup .swal2-icon.swal2-success {color:var(--primary-color);border-color:var(--primary-color);} .swal2-popup .swal2-success [class^=swal2-success-line] {background:var(--primary-color);}
+
+/* ==================================== D1: CASCARON DEL ADMIN (>= 1024 px) ==================================== */
+/* Bajo 1024 .app-column no genera caja y la plantilla mobile queda igual (header, nav inferior, Volver, footer). */
+.app-column { display: contents; }
+@media (min-width: 1024px) {
+  app-root.admin-frame { flex-direction: row; align-items: stretch; --admin-sidebar-w: 220px; --admin-content-pad: 32px; }
+  app-root.admin-frame > .app-column { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: 100dvh; }
+  app-root.admin-frame app-header, app-root.admin-frame app-footer { display: none; }
+  app-root.admin-frame .app-content { box-sizing: border-box; padding: 24px var(--admin-content-pad) 48px; }
+  app-root.admin-frame .app-content > :not(router-outlet) { display: block; max-width: 1120px; margin-inline: auto; }
+  /* En desktop se vuelve por la sidebar: sin «Volver» sueltos ni la barra de secciones del torneo. */
+  app-root.admin-frame .admin-loose-back, app-root.admin-frame .tournament-navigation { display: none !important; }
+}
+@media (min-width: 1280px) { app-root.admin-frame { --admin-sidebar-w: 240px; } }
+@media (min-width: 1440px) { app-root.admin-frame { --admin-sidebar-w: 256px; --admin-content-pad: 48px; } }

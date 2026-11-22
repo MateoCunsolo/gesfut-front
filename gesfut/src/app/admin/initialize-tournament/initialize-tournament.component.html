@@ -2,7 +2,7 @@
 <app-time-picker [matchId]="0" (sendDate)="timeChange($event)" (cancelPicker)="cancelPicker($event)" (sendMinutesAndDays)="sendMinutesAndDays($event)" [isToInitTournament]="true" [isForAllMatches]="false" />
 }
 <section class="setup" [class.blur]="showPicker">
-  <button type="button" class="back-button" (click)="changeComponent('dashboard')">Volver</button>
+  <button type="button" class="back-button admin-loose-back" (click)="changeComponent('dashboard')">Volver</button>
   <header class="page-heading"><h2>Preparar calendario</h2><p>Elegí al menos 2 equipos. Podés definir los horarios ahora o después.</p></header>
   <div class="setup-columns">
     <section aria-labelledby="available-heading">

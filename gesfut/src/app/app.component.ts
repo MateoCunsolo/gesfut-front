@@ -1,9 +1,10 @@
 import { Component, HostListener, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { HeaderComponent } from "./shared/header/header.component";
 import { PwaStatusComponent } from './shared/pwa-status/pwa-status.component';
+import { AdminSidebarComponent, AdminTopbarComponent } from './shared/admin-shell/admin-shell.component';
 import { FooterComponent } from "./shared/footer/footer.component";
 import { AlertService } from './core/services/alert.service';
 import { SessionService } from './core/services/manager/session.service';
@@ -11,7 +12,8 @@ import { applyAccountSwitchReload, ME_NETWORK_MESSAGE, readSessionAccount, sessi
 
 @Component({
     selector: 'app-root',
-    imports: [HeaderComponent, FooterComponent, RouterOutlet, PwaStatusComponent],
+    imports: [HeaderComponent, FooterComponent, RouterOutlet, PwaStatusComponent, AdminSidebarComponent, AdminTopbarComponent],
+    host: { '[class.admin-frame]': 'isAdminRoute' },
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss'
 })
@@ -22,6 +24,9 @@ export class AppComponent {
   private reloadBusy = false;
   private readonly sessionService = inject(SessionService);
   private readonly alertService = inject(AlertService);
+  private readonly router = inject(Router);
+  /** D1: rutas /admin/** usan el cascarón de desktop (sidebar + barra) a partir de 1024 px. */
+  isAdminRoute = false;
 
   /** Plan 22/10 #10: "Saltar al contenido" mueve el foco al contenido sin tocar la URL ni el router. */
   skipToContent(event: Event): void {
@@ -32,6 +37,10 @@ export class AppComponent {
   }
 
   ngOnInit(): void {
+    this.isAdminRoute = isAdminUrl(this.router.url);
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) this.isAdminRoute = isAdminUrl(event.urlAfterRedirects);
+    });
     window.addEventListener('popstate', (event: PopStateEvent) => {
       if (event.state) {
         window.location.reload();
@@ -101,3 +110,5 @@ export class AppComponent {
     });
   }
 }
+
+function isAdminUrl(url: string): boolean { return /^\/admin(\/|$|\?|#)/.test(url || ''); }
