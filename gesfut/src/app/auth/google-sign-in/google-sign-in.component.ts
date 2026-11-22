@@ -66,9 +66,7 @@ export function gisButtonWidth(containerWidth: number): number {
             <p class="error">{{ error }}</p>
           </div>
         }
-        @if (signup) {
-          <p class="google-sign-in__terms">Al continuar con Google aceptás los <a href="/terminos" target="_blank" rel="noopener noreferrer">Términos y Condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>.</p>
-        }
+        <p class="google-sign-in__terms">Al continuar con Google aceptás los <a href="/terminos" target="_blank" rel="noopener noreferrer">Términos y Condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>.</p>
         <div class="google-sign-in__divider" role="separator" aria-label="o"><span>o</span></div>
       </div>
     }
@@ -89,7 +87,7 @@ export function gisButtonWidth(containerWidth: number): number {
   `],
 })
 export class GoogleSignInComponent implements OnInit, OnDestroy {
-  /** true en /auth/signup: texto "Registrarse con Google" y línea de términos (el click cuenta como aceptación). */
+  /** true en /auth/signup: el botón oficial usa el texto signup_with (en login, signin_with). El aviso de términos se muestra en las dos pantallas: el back guarda acceptedTermsAt también si el alta sale del botón del login. */
   @Input() signup = false;
   @ViewChild('button') set buttonRef(ref: ElementRef<HTMLElement> | undefined) {
     this.buttonEl = ref?.nativeElement;
