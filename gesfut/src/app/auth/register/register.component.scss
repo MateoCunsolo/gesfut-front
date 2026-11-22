@@ -3,8 +3,11 @@ section{display:flex;justify-content:center;align-items:flex-start;width:100%;mi
 /* Tema 7: aceptacion de Terminos y Privacidad (solo variables existentes). */
 .terms-field{display:flex;align-items:flex-start;gap:var(--space-sm);font-size:1.4rem;color:var(--ink);}.terms-field input{width:20px;height:20px;margin-top:2px;flex:0 0 auto;accent-color:var(--primary-color);}.terms-field a{color:var(--primary-color);text-decoration:underline;}.base-button:disabled{opacity:.6;cursor:not-allowed;}
 
-.terms-field label{flex:1 1 auto;min-width:0;overflow-wrap:normal;hyphens:none;}
-.terms-field a{white-space:nowrap;}
+/* El label global es display:flex y partia texto y links en columnas; aca va como texto corrido con wrap normal. */
+.terms-field{width:100%;max-width:100%;min-width:0;}
+.terms-field label{display:block;flex:1 1 auto;min-width:0;min-height:44px;text-align:left;font-size:1.4rem;line-height:1.4;overflow-wrap:anywhere;hyphens:manual;text-wrap:pretty;cursor:pointer;}
+.terms-field input{margin-top:0;cursor:pointer;}
+.terms-field a{white-space:normal;}
 .form-alert{width:100%;}
 .form-alert .link{margin-top:4px;}
 .error-actions{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:4px;}
