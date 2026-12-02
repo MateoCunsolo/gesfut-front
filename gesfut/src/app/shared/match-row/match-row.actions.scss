@@ -1,0 +1,32 @@
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.btn-primary { background: var(--primary-color); color: var(--font-color-ligth); box-shadow: 0 2px 0 var(--primary-hover); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-ghost { background: var(--surface); color: var(--primary-color); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-ghost:hover { background: var(--primary-soft); }
+.note { font-size: 13px; color: var(--muted); text-align: right; }
+.more { position: relative; flex: 0 0 auto; }
+.more summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); color: var(--primary-color); list-style: none; cursor: pointer; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary:hover, .more[open] summary { background: var(--primary-soft); }
+.more-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; display: flex; flex-direction: column; min-width: 160px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 14%, transparent); }
+.more-menu button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.more-menu button:hover { background: var(--primary-soft); }
+.detail { padding: 4px 0 0; border-top: 1px solid var(--line); }
+.event { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 10px; margin: 0; padding: 8px 0; font-size: 14px; color: var(--ink); }
+.event small { margin-left: 6px; color: var(--muted); font-size: 12px; }
+.qty { font-weight: 700; }
+.mvp { margin: 0; padding: 8px 0 4px; font-size: 13px; color: var(--muted); }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 3px; }
+.compact { padding-block: 8px; }
+.compact .sbox { height: 38px; font-size: 26px; }
+.compact .sbox .dash { font-size: 18px; }
+.compact .initials { flex-basis: 28px; width: 28px; height: 28px; font-size: 12px; }
+.compact .tname { font-size: 15px; }
+@container (min-width: 900px) {
+  .mrow { grid-template-columns: 108px minmax(0, 1fr) 92px minmax(0, 1fr) 144px auto; grid-template-areas: 'chip home score away when act' 'detail detail detail detail detail detail' 'rnote rnote rnote rnote rnote rnote'; gap: 0 14px; min-height: 72px; padding: 0 20px; }
+  .when, .act { margin-top: 0; }
+  .when { flex-direction: column; align-items: flex-start; }
+  .mrow:has(.detail) { padding-bottom: 8px; }
+}
+@container (min-width: 1000px) { .mrow { grid-template-columns: 112px minmax(0, 1fr) 100px minmax(0, 1fr) 160px auto; } }
+@media (prefers-reduced-motion: reduce) { .detail-toggle i { transition: none; } }

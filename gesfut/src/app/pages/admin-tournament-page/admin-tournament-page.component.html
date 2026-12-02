@@ -15,12 +15,16 @@
   <div class="spinner"></div>
   <p>Cargando datos del torneo...</p>
 </div>
-} @else { @if(flag && activeComponent !== 'load-result') {
+} @else { @if(flag && activeComponent !== 'load-result' && !(desktop() && (activeComponent === 'recap' || activeComponent === 'match-days'))) {
 <app-navbar></app-navbar>
 }
 <!-- Componentes principales basados en el valor de activeComponent -->
 @if (activeComponent==='recap' && flag) {
+@if (desktop()) {
+<app-tournament-home></app-tournament-home>
+} @else {
 <app-recap></app-recap>
+}
 } @if(activeComponent === 'dashboard') {
 <app-tournament-dashboard></app-tournament-dashboard>
 }

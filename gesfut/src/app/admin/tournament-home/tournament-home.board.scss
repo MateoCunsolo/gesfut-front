@@ -1,0 +1,41 @@
+.board { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 6px 24px color-mix(in srgb, var(--ink) 10%, transparent); }
+.board-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; padding: 0 16px; background: var(--primary-color); color: var(--surface); font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.bar-sub { font-family: 'Barlow', var(--font-type-primary); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: none; opacity: .8; }
+.table-wrap { overflow-x: auto; }
+.standings { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.standings th { height: 40px; padding: 0 8px; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 14px; font-weight: 800; letter-spacing: .06em; text-align: right; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+.standings abbr { text-decoration: none; }
+.standings td { height: 52px; padding: 0 8px; border-top: 1px solid var(--line); font-size: 16px; text-align: right; white-space: nowrap; color: var(--ink); }
+.standings .l { text-align: left; }
+.standings td.team { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.standings .pos { width: 52px; text-align: center; }
+.standings td.pos { font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 18px; font-weight: 800; color: var(--primary-color); }
+.standings .pts { padding-right: 16px; }
+.standings td.pts { font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 19px; font-weight: 800; }
+.standings .racha { padding-left: 12px; text-align: left; }
+.standings tr.lead td { background: var(--primary-soft); }
+.standings tr.lead td.pos { color: var(--terciary-color); box-shadow: inset 3px 0 0 var(--terciary-color); }
+.table-empty { padding: 24px 16px; text-align: center !important; color: var(--muted); }
+.rk { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 3px; border-radius: 6px; vertical-align: middle; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 12px; font-weight: 800; }
+.rk.g { background: var(--primary-soft); color: var(--primary-color); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 25%, transparent); }
+.rk.e { background: var(--line); color: var(--muted); }
+.rk.p { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.rk.x { border: 1px dashed var(--line); background: transparent; }
+.tbl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+.big-k { margin: 0; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 22px; font-weight: 800; letter-spacing: .02em; line-height: 1.05; text-transform: uppercase; color: var(--ink); }
+.mini-match { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.mini-match .vs { font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 13px; font-weight: 700; color: var(--muted); }
+.initials { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--primary-color) 16%, transparent); color: var(--primary-color); font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 12px; font-weight: 700; }
+.muted { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.scorer { display: flex; align-items: center; gap: 14px; }
+.goals { min-width: 44px; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 52px; font-weight: 800; line-height: 1; text-align: center; color: var(--ink); }
+.who-s { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.who-s b { font-size: 17px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+
+@container (min-width: 1000px) {
+  .low { grid-template-columns: minmax(0, 1fr) 352px; gap: 24px; }
+  .side { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 600px) { .opt { display: none; } }
+@media (prefers-reduced-motion: reduce) { .btn-secondary { transition: none; } }
