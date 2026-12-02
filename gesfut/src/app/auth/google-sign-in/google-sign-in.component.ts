@@ -1,9 +1,10 @@
 import { Component, ElementRef, HostListener, Input, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/manager/auth.service';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { environment } from '../../../enviroments/environment';
+import { SKIP_CONNECTION_BANNER } from '../../core/interceptors/pwa-connection.interceptor';
 import { NETWORK_ERROR, TOO_MANY_ATTEMPTS } from '../auth-messages';
 
 /** Script oficial de Google Identity Services. */
@@ -112,7 +113,7 @@ export class GoogleSignInComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     if (typeof document === 'undefined') return;
-    this.http.get<{ clientId?: string }>(`${environment.apiUrl}/auth/google/config`).subscribe({
+    this.http.get<{ clientId?: string }>(`${environment.apiUrl}/auth/google/config`, { context: new HttpContext().set(SKIP_CONNECTION_BANNER, true) }).subscribe({
       next: (cfg) => {
         const id = typeof cfg?.clientId === 'string' ? cfg.clientId.trim() : '';
         if (!id || this.destroyed) return;
