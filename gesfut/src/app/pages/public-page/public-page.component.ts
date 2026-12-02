@@ -23,11 +23,14 @@ import { RecapComponent } from "../../guest/recap/recap.component";
 import { ListTeamsTournamentsComponent } from "../../admin/list-team-tournaments/list-teams-tournaments.component";
 import { LastsMatchesComponent } from "../../admin/lasts-matches/lasts-matches.component";
 import { DashboardService } from '../../core/services/dashboard.service';
+import { PublicDesktopComponent } from './public-desktop/public-desktop.component';
+import { PublicNotFoundComponent } from './public-desktop/public-not-found.component';
 
 
 @Component({
     selector: 'app-public-page',
-    imports: [TournamentNavComponent, ListMatchDaysComponent, LeaderboardComponent, ListTeamsTournamentsComponent, LastsMatchesComponent, PrizeDashboardComponent, RecapComponent],
+    imports: [TournamentNavComponent, ListMatchDaysComponent, LeaderboardComponent, ListTeamsTournamentsComponent, LastsMatchesComponent, PrizeDashboardComponent, RecapComponent, PublicDesktopComponent, PublicNotFoundComponent],
+    host: { '[class.pub-desktop]': 'desktop' },
     templateUrl: './public-page.component.html',
     styleUrl: './public-page.component.scss'
 })
@@ -43,6 +46,9 @@ export class PublicPageComponent {
   url = environment.apiUrl;
   code: string = '';
 
+  /** Desktop (>= 1024 px): torneo publico Tablero. Bajo 1024 px sigue la plantilla mobile de siempre. */
+  private readonly desktopQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1024px)') : null;
+  desktop = !!this.desktopQuery?.matches;
   isMobile: boolean = false;
   menuOpen: boolean = false;
   loadError = false;
@@ -63,6 +69,11 @@ export class PublicPageComponent {
   }
 
   ngOnInit() {
+    if (this.desktopQuery) {
+      const onChange = (event: MediaQueryListEvent) => { this.desktop = event.matches; };
+      this.desktopQuery.addEventListener('change', onChange);
+      this.destroyRef.onDestroy(() => this.desktopQuery?.removeEventListener('change', onChange));
+    }
      
     this.dashboardService.getNameTournament$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: string) => {

@@ -1,0 +1,55 @@
+<div class="pub-shell">
+  <div class="pub-top">
+    <div class="pitch-clip" aria-hidden="true"><svg class="pitch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 680" fill="none" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice"><g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="24" y="24" width="1002" height="632"/><line x1="525" y1="24" x2="525" y2="656"/><circle cx="525" cy="340" r="91.5"/><circle cx="525" cy="340" r="4" fill="currentColor" stroke="none"/><path d="M24 138.4h165v403.2H24"/><path d="M24 248.4h55v183.2H24"/><path d="M1026 138.4H861v403.2h165"/><path d="M1026 248.4H971v183.2h55"/><circle cx="134" cy="340" r="4" fill="currentColor" stroke="none"/><circle cx="916" cy="340" r="4" fill="currentColor" stroke="none"/><path d="M189 273.2 A91.5 91.5 0 0 1 189 406.8"/><path d="M861 273.2 A91.5 91.5 0 0 0 861 406.8"/><path d="M24 44 A20 20 0 0 0 44 24"/><path d="M1006 24 A20 20 0 0 0 1026 44"/><path d="M1026 636 A20 20 0 0 0 1006 656"/><path d="M44 656 A20 20 0 0 0 24 636"/></g></svg></div>
+    <div class="pub-wrap pub-head"><app-public-header /></div>
+    <div class="pub-wrap pub-hero">
+      <div class="hero-id">
+        <p class="sb-kicker">Torneo @if (ready) { · {{ teamsCount }} {{ teamsCount === 1 ? 'equipo' : 'equipos' }} }</p>
+        <h1 class="sb-name" [attr.title]="title">{{ title }}</h1>
+        @if (ready) {
+          <p class="sb-meta"><span>Código</span><span class="sb-code" [attr.title]="tournament.code">{{ tournament.code }}</span><span aria-hidden="true">·</span><span class="sb-url">{{ link }}</span></p>
+        }
+      </div>
+      @if (ready && days.length) {
+        <div class="hero-prog">
+          <div class="sb-prog-top">
+            <span class="sb-fecha">@if (current && !current.isPlayOff) { Fecha <b>{{ current.numberOfMatchDay + 1 }}</b> de {{ leagueDays }} } @else { {{ current ? label(current) : '' }} }</span>
+            <span class="sb-count">{{ progress.played }} de {{ progress.total }} partidos jugados</span>
+          </div>
+          <div class="sb-bar" role="progressbar" aria-label="Partidos jugados del torneo" [attr.aria-valuenow]="progress.played" aria-valuemin="0" [attr.aria-valuemax]="progress.total">
+            @for (day of days; track day.idMatchDay; let i = $index) {
+              <i class="seg" [class.on]="state(day) === 'complete'" [class.next]="i === currentIndex && state(day) !== 'complete'" [style.--fill]="percent(day) + '%'"></i>
+            }
+          </div>
+          <div class="sb-legend" aria-hidden="true">
+            @if (days.length <= 8) { @for (day of days; track day.idMatchDay) { <span>{{ label(day) }}</span> } }
+            @else { <span>{{ label(days[0]) }}</span><span>{{ label(days[days.length - 1]) }}</span> }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="pub-nav"><nav class="pub-wrap" aria-label="Secciones del torneo">
+    @for (tab of tabs; track tab.id) {
+      <a [routerLink]="commands(tab.id)" [class.on]="active(tab.id)" [attr.aria-current]="active(tab.id) ? 'page' : null">{{ tab.label }}</a>
+    }
+  </nav></div>
+  <div class="pub-main pub-wrap">
+    @if (loading) {
+      <p class="pub-msg" role="status">Cargando torneo…</p>
+    } @else if (failed) {
+      <section class="pub-msg" role="alert"><h2>No pudimos cargar el torneo</h2><p>Comprobá tu conexión y que el torneo esté disponible.</p><button type="button" class="pub-retry" (click)="retry.emit()">Reintentar</button></section>
+    } @else {
+      @if (archived) { <p class="info-pill archived-banner" role="status">Torneo archivado: se puede consultar pero ya no se actualiza.</p> }
+      @switch (section) {
+        @case ('list-teams-tournament') { <app-list-team-tournaments /> }
+        @case ('match-days') { <app-list-match-days /> }
+        @case ('leaderboard') { <app-public-table [tournament]="tournament" /> }
+        @case ('prizes') { <app-prize-dashboard /> }
+        @case ('lasts-matches') { <app-lasts-matches /> }
+        @default { <app-public-home [tournament]="tournament" /> }
+      }
+    }
+  </div>
+  <app-public-footer />
+</div>

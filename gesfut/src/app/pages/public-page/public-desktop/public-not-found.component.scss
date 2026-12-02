@@ -1,0 +1,25 @@
+:host { display: block; }
+.nf-shell { display: flex; flex-direction: column; min-height: 100dvh; background: var(--bg-color); }
+.nf-top { position: relative; z-index: 2; background: var(--primary-color); color: var(--font-color-ligth); }
+.nf-top .pitch-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.nf-top .pitch { position: absolute; top: -30px; right: calc(50% - 760px); width: 900px; height: 360px; opacity: .09; color: var(--font-color-ligth); pointer-events: none; }
+.nf-wrap { position: relative; z-index: 2; width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
+.nf-stage { position: relative; display: grid; flex: 1 0 auto; place-items: center; min-height: 560px; padding: 48px 16px; overflow: hidden; }
+.stage-pitch { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .10; color: var(--primary-color); pointer-events: none; }
+.nf-card { position: relative; z-index: 1; width: min(440px, 100%); box-shadow: 0 16px 40px color-mix(in srgb, var(--ink) 14%, transparent); }
+.nf-body { display: flex; flex-direction: column; gap: 16px; padding: 28px 28px 26px; }
+.nf-url { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--terciary-color) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--terciary-color) 60%, transparent); font-size: 13px; font-weight: 600; color: var(--ink); }
+.nf-title { margin: 0; font-family: var(--font-display); font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: .01em; text-transform: uppercase; text-wrap: initial; color: var(--ink); }
+.nf-text { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.nf-row { display: flex; align-items: center; gap: 10px; }
+.nf-row input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 16px; outline: none; }
+.nf-row input::placeholder { color: var(--muted); }
+.nf-row input:focus-visible { border-color: var(--primary-color); outline: 3px solid var(--secondary-color); outline-offset: 2px; }
+.nf-row input[aria-invalid='true'] { border-color: var(--error-color); }
+.nf-go { flex: 0 0 auto; height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--primary-color); color: var(--surface); font-family: var(--font-display); font-size: 16px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 25%, transparent); transition: background-color 120ms ease-out; }
+.nf-go:hover { background: var(--primary-hover); }
+.nf-go:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 3px; }
+.nf-error { margin: -6px 0 0; font-size: 14px; color: var(--error-color); }
+.nf-link { align-self: flex-start; font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--primary-color); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.nf-link:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .nf-go { transition: none; } }
