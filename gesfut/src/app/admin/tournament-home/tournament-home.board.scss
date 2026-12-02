@@ -37,5 +37,5 @@
   .low { grid-template-columns: minmax(0, 1fr) 352px; gap: 24px; }
   .side { grid-template-columns: minmax(0, 1fr); }
 }
-@container (max-width: 760px) { .opt { display: none; } }
+@container (max-width: 600px) { .opt { display: none; } }
 @media (prefers-reduced-motion: reduce) { .btn-secondary { transition: none; } }
