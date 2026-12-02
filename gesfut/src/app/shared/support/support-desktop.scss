@@ -1,0 +1,17 @@
+/* Tanda 4: piezas compartidas de Cambiar contrasena y Ayuda (solo desktop >= 1024 px). Solo tokens existentes. */
+.sd-band, .sd-bar, .sd-desk { display: none; }
+.sd-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (min-width: 1024px) {
+  .sd-band { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 100px; box-sizing: border-box; padding: 16px 28px; background: var(--primary-color); color: var(--font-color-ligth); border-radius: 14px; box-shadow: 0 6px 24px oklch(.25 .025 154 / .10); }
+  .sd-band app-pitch-lines { position: absolute; right: -60px; top: -70px; width: 640px; height: 230px; opacity: .10; color: var(--font-color-ligth); }
+  .sd-band > :not(app-pitch-lines) { position: relative; z-index: 1; }
+  .sd-kicker { margin: 0 0 4px; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--font-color-ligth) 78%, transparent); }
+  .sd-band-title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 3.6rem; line-height: 1; letter-spacing: .01em; color: var(--surface); }
+  .sd-board { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 24px oklch(.25 .025 154 / .10); }
+  .sd-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; height: 32px; padding: 0 16px; background: var(--primary-color); color: var(--surface); font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; letter-spacing: .06em; text-transform: uppercase; }
+  .sd-bar > span:first-child { flex: 0 0 auto; white-space: nowrap; }
+  .sd-bar .sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-text); font-weight: 600; font-size: 1.3rem; letter-spacing: .04em; text-transform: none; opacity: .85; }
+  .sd-desk { display: block; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .sd-band-title { font-size: 3rem; } }

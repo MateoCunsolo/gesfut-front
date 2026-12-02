@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -201,14 +201,30 @@ export class AdminSidebarComponent {
     <div class="topbar">
       <span class="topbar-title">{{ title() }}</span>
       <div class="account">
-        <button type="button" class="account-trigger" aria-haspopup="menu" [attr.aria-expanded]="open()" aria-controls="admin-account-menu" (click)="open.set(!open())">
+        <button type="button" class="account-trigger" [class.on]="onPasswordPage()" aria-haspopup="menu" [attr.aria-expanded]="open()" aria-controls="admin-account-menu" (click)="toggle()" (keydown.arrowdown)="openFromKey($event)">
           <span class="avatar" aria-hidden="true">{{ initials() }}</span><span>Organizador</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
         @if (open()) {
-          <div class="account-menu" id="admin-account-menu" role="menu">
-            <button type="button" role="menuitem" (click)="changePassword()">Cambiar contraseña</button>
-            <app-pwa-install-menu-item />
-            <button type="button" role="menuitem" (click)="logout()">Cerrar sesión</button>
+          <div class="account-menu" id="admin-account-menu" role="menu" aria-label="Cuenta" (keydown)="onMenuKeydown($event)">
+            <div class="menu-head">
+              <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+              <p>Organizador@if (email()) {<span>{{ email() }}</span>}</p>
+            </div>
+            <div class="menu-line" role="separator"></div>
+            <button type="button" role="menuitem" (click)="changePassword()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              Cambiar contraseña
+            </button>
+            <app-pwa-install-menu-item [menuItem]="true" />
+            <button type="button" role="menuitem" (click)="help()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.7.4-1.4 1-1.4 2"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg>
+              Ayuda
+            </button>
+            <div class="menu-line" role="separator"></div>
+            <button type="button" role="menuitem" class="exit" (click)="logout()">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+              Cerrar sesión
+            </button>
           </div>
         }
       </div>
@@ -223,10 +239,20 @@ export class AdminSidebarComponent {
     .account-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: 1.4rem; cursor: pointer; transition: background-color 120ms ease-out; }
     .account-trigger:hover { background: var(--primary-soft); }
     .account-trigger i { font-size: 1.1rem; color: var(--muted); }
-    .avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-color); font-size: 1.2rem; font-weight: 700; letter-spacing: .02em; }
-    .account-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 200px; display: flex; flex-direction: column; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px oklch(.25 .025 154 / .12); }
-    .account-menu button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 1.4rem; text-align: left; cursor: pointer; }
-    .account-menu button:hover { background: var(--primary-soft); }
+    .account-trigger[aria-expanded="true"]:not(.on) { background: transparent; }
+    .account-trigger.on { padding: 4px 12px 4px 4px; border-radius: 999px; background: color-mix(in srgb, var(--primary-color) 8%, transparent); box-shadow: inset 0 0 0 1.5px var(--primary-color); }
+    .account-trigger.on .avatar { background: var(--primary-color); color: var(--surface); }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-color); font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; letter-spacing: .02em; }
+    .account-menu { --menu-item-h: 40px; --menu-item-pad: 0 10px; --menu-item-fs: 1.5rem; --menu-item-fw: 500; --menu-item-radius: 6px; --menu-item-focus-bg: var(--primary-soft); position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: 280px; max-width: calc(100vw - 32px); box-sizing: border-box; display: flex; flex-direction: column; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 40px oklch(.25 .025 154 / .14); }
+    .menu-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px 10px; }
+    .menu-head p { min-width: 0; margin: 0; font-size: 1.4rem; font-weight: 600; line-height: 1.2; color: var(--ink); }
+    .menu-head p span { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.2rem; font-weight: 500; color: var(--muted); }
+    .menu-line { height: 1px; margin: 4px; background: var(--line); }
+    .account-menu button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; font-size: 1.5rem; font-weight: 500; text-align: left; cursor: pointer; }
+    .account-menu button svg { flex: 0 0 20px; color: var(--primary-color); }
+    .account-menu button:hover, .account-menu button:focus-visible { background: var(--primary-soft); color: var(--primary-color); }
+    .account-menu button.exit svg { color: var(--muted); }
+    .account-menu button.exit:hover { background: color-mix(in srgb, var(--primary-color) 8%, transparent); color: var(--ink); }
     button:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 3px; }
   `
 })
@@ -234,6 +260,8 @@ export class AdminTopbarComponent {
   protected readonly s = adminShellState();
   private readonly session = inject(SessionService);
   protected readonly open = signal(false);
+  protected readonly email = signal('');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly user = toSignal(this.session.userData, { initialValue: { name: '', lastName: '', token: '', role: '' } });
 
   protected readonly title = computed(() => {
@@ -250,12 +278,46 @@ export class AdminTopbarComponent {
     return letters || 'OR';
   });
 
-  @HostListener('document:keydown.escape') onEscape(): void { this.open.set(false); }
+  protected readonly onPasswordPage = computed(() => this.s.path() === '/admin/change-password');
+
+  @HostListener('document:keydown.escape') onEscape(): void {
+    if (!this.open()) return;
+    this.open.set(false);
+    this.trigger()?.focus();
+  }
   @HostListener('document:click', ['$event']) onDocClick(event: Event): void {
     if (this.open() && !(event.target as HTMLElement | null)?.closest('.account')) this.open.set(false);
   }
 
+  private trigger(): HTMLElement | null { return this.host.nativeElement.querySelector('.account-trigger'); }
+  private items(): HTMLElement[] { return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.account-menu [role="menuitem"]:not(:disabled)')); }
+
+  toggle(): void { this.open() ? this.open.set(false) : this.openMenu(false); }
+  openFromKey(event: Event): void { event.preventDefault(); if (!this.open()) this.openMenu(true); else this.items()[0]?.focus(); }
+  private openMenu(focusFirst: boolean): void {
+    this.email.set(typeof sessionStorage !== 'undefined' ? (sessionStorage.getItem('email') ?? '') : '');
+    this.open.set(true);
+    if (focusFirst) setTimeout(() => this.items()[0]?.focus());
+  }
+
+  /** Flechas, Inicio y Fin mueven el foco entre los items; Tab cierra el menu y deja el foco en el boton (el Tab sigue desde ahi). */
+  onMenuKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Tab') { this.open.set(false); this.trigger()?.focus(); return; }
+    const items = this.items();
+    if (!items.length) return;
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    let next = -1;
+    if (event.key === 'ArrowDown') next = (i + 1) % items.length;
+    else if (event.key === 'ArrowUp') next = i <= 0 ? items.length - 1 : i - 1;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = items.length - 1;
+    if (next < 0) return;
+    event.preventDefault();
+    items[next].focus();
+  }
+
   changePassword(): void { this.open.set(false); void this.s.router.navigateByUrl('/admin/change-password'); }
+  help(): void { this.open.set(false); void this.s.router.navigateByUrl('/admin/faq'); }
   logout(): Promise<void> { this.open.set(false); return logoutFrom(this.s.router, this.session); }
 }
 

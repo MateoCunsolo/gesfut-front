@@ -429,3 +429,7 @@ app-root .title {margin-bottom:12px;}
 }
 @media (min-width: 1280px) { app-root.admin-frame { --admin-sidebar-w: 240px; } }
 @media (min-width: 1440px) { app-root.admin-frame { --admin-sidebar-w: 256px; --admin-content-pad: 48px; } }
+/* Tanda 4: la vista legal de desktop trae su propia cabecera y pie. */
+@media (min-width: 1024px) {
+  app-root:has(.legal-desk) app-header, app-root:has(.legal-desk) app-footer { display: none !important; }
+}

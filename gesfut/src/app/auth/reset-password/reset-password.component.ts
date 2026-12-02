@@ -13,15 +13,29 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Meta } from '@angular/platform-browser';
 import { changePasswordErrorText, clearUrlFragment, readResetFragment } from './reset-token';
 import { AuthShellComponent } from '../../shared/auth-shell/auth-shell.component';
+import { PitchLinesComponent } from '../../shared/support/pitch-lines.component';
+import { passwordRules } from './change-password-rules';
 
 @Component({
   selector: 'app-reset-password2',
-  imports: [ReactiveFormsModule, AuthShellComponent],
-  styleUrls: ['../login/login.component.scss', '../auth-extra.scss'],
+  imports: [ReactiveFormsModule, AuthShellComponent, PitchLinesComponent],
+  styleUrls: ['../login/login.component.scss', '../auth-extra.scss', '../../shared/support/support-desktop.scss', './change-password-desktop.scss'],
   template: `
     <app-auth-shell [active]="!isFromSession">
+    <div class="cp" [class.cp-session]="isFromSession">
+    @if (isFromSession) {
+      <header class="sd-band">
+        <app-pitch-lines />
+        <div>
+          <p class="sd-kicker">Tu cuenta · Seguridad</p>
+          <h1 class="sd-band-title">Actualizá tu contraseña</h1>
+        </div>
+      </header>
+    }
+    <div class="cp-cols">
     <section>
       <div class="form">
+        @if (isFromSession) { <div class="sd-bar"><span>Nueva contraseña</span></div> }
         @if (linkState === 'checking') {
           <div class="result-state" role="status"><h1 class="title">{{ isFromSession ? 'Cambiar contraseña' : 'Nueva contraseña' }}</h1><p class="intro">Comprobando el enlace…</p></div>
         } @else if (linkState === 'invalid') {
@@ -53,7 +67,7 @@ import { AuthShellComponent } from '../../shared/auth-shell/auth-shell.component
           <label class="field-label" for="oldPassword">Contraseña actual</label>
           <div class="form-group input-icon password-field">
             <input id="oldPassword" [type]="show.old ? 'text' : 'password'" autocomplete="current-password" formControlName="oldPassword" placeholder="Tu contraseña actual" [attr.aria-invalid]="showError('oldPassword')" aria-describedby="oldPassword-error" />
-            <i class="fas fa-lock" aria-hidden="true"></i>
+            <i class="fas fa-lock" aria-hidden="true"></i>@if (isFromSession) {<svg class="cp-lock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>}
             <button type="button" class="toggle-password" (click)="show.old = !show.old" [attr.aria-pressed]="show.old" aria-controls="oldPassword">{{ show.old ? 'Ocultar' : 'Mostrar' }}</button>
           </div>
           <div class="error-message" id="oldPassword-error" aria-live="polite">
@@ -64,7 +78,7 @@ import { AuthShellComponent } from '../../shared/auth-shell/auth-shell.component
           <label class="field-label" for="password1">Nueva contraseña</label>
           <div class="form-group input-icon password-field">
             <input id="password1" [type]="show.p1 ? 'text' : 'password'" autocomplete="new-password" formControlName="password1" placeholder="Mínimo 8 caracteres" [attr.aria-invalid]="showError('password1')" aria-describedby="password1-help password1-error" />
-            <i class="fas fa-lock" aria-hidden="true"></i>
+            <i class="fas fa-lock" aria-hidden="true"></i>@if (isFromSession) {<svg class="cp-lock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>}
             <button type="button" class="toggle-password" (click)="show.p1 = !show.p1" [attr.aria-pressed]="show.p1" aria-controls="password1">{{ show.p1 ? 'Ocultar' : 'Mostrar' }}</button>
           </div>
           <p class="field-help" id="password1-help">Usá al menos 8 caracteres{{ isFromSession ? ', distinta de la actual' : '' }}.</p>
@@ -79,7 +93,7 @@ import { AuthShellComponent } from '../../shared/auth-shell/auth-shell.component
           <label class="field-label" for="password2">Repetir nueva contraseña</label>
           <div class="form-group input-icon password-field">
             <input id="password2" [type]="show.p2 ? 'text' : 'password'" autocomplete="new-password" formControlName="password2" placeholder="Repetila para confirmar" [attr.aria-invalid]="showError('password2') || mismatch" aria-describedby="password2-error" />
-            <i class="fas fa-lock" aria-hidden="true"></i>
+            <i class="fas fa-lock" aria-hidden="true"></i>@if (isFromSession) {<svg class="cp-lock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>}
             <button type="button" class="toggle-password" (click)="show.p2 = !show.p2" [attr.aria-pressed]="show.p2" aria-controls="password2">{{ show.p2 ? 'Ocultar' : 'Mostrar' }}</button>
           </div>
           <div class="error-message" id="password2-error" aria-live="polite">
@@ -87,6 +101,15 @@ import { AuthShellComponent } from '../../shared/auth-shell/auth-shell.component
             @else if (mismatch) { <p class="error">Las contraseñas no coinciden.</p> }
             @if (submitError) { <p class="error">{{ submitError }}</p> }
           </div>
+
+          @if (isFromSession) {
+          <div class="cp-grow" aria-hidden="true"></div>
+          <ul class="cp-rules" aria-label="Requisitos de la nueva contraseña">
+            <li [class.met]="rules.minLength"><i aria-hidden="true"></i>Al menos 8 caracteres<span class="sd-vh">{{ rules.minLength ? ' (cumple)' : ' (falta)' }}</span></li>
+            <li [class.met]="rules.different"><i aria-hidden="true"></i>Distinta de la contraseña actual<span class="sd-vh">{{ rules.different ? ' (cumple)' : ' (falta)' }}</span></li>
+            <li [class.met]="rules.match"><i aria-hidden="true"></i>Las dos nuevas tienen que coincidir<span class="sd-vh">{{ rules.match ? ' (cumple)' : ' (falta)' }}</span></li>
+          </ul>
+          }
 
           @if (saving) {
             <button type="button" class="base-button" disabled>Guardando…</button>
@@ -104,6 +127,17 @@ import { AuthShellComponent } from '../../shared/auth-shell/auth-shell.component
         }
       </div>
     </section>
+    @if (isFromSession) {
+    <aside class="cp-tips" aria-label="Consejos de seguridad">
+      <div class="sd-bar"><span>Consejos de seguridad</span></div>
+      <div class="cp-tip"><span class="cp-n" aria-hidden="true">1</span><div><h2>Mínimo 8 caracteres</h2><p>La nueva contraseña tiene que tener al menos 8 caracteres y ser distinta de la actual.</p></div></div>
+      <div class="cp-tip"><span class="cp-n" aria-hidden="true">2</span><div><h2>No la repitas de otros sitios</h2><p>Evitá usar la misma contraseña que en el correo u otras cuentas.</p></div></div>
+      <div class="cp-tip"><span class="cp-n" aria-hidden="true">3</span><div><h2>Si la olvidás, recuperá el acceso</h2><p>Podés pedir un enlace al correo de tu cuenta para crear una nueva contraseña.</p></div></div>
+      <p class="cp-tip-foot">Al guardarla seguís con la sesión iniciada. El cambio vale para el próximo ingreso.</p>
+    </aside>
+    }
+    </div>
+    </div>
     </app-auth-shell>
   `,
 })
@@ -127,6 +161,11 @@ export class ResetPasswordComponent {
   get mismatch(): boolean {
     const c2 = this.resetPassForm.controls['password2'];
     return c2.touched && !!c2.value && c2.value !== this.resetPassForm.controls['password1'].value;
+  }
+  /** Reglas tildadas en vivo (solo se muestran en desktop dentro del panel). */
+  get rules() {
+    const v = this.resetPassForm.value;
+    return passwordRules(v.oldPassword, v.password1, v.password2);
   }
   get sameAsOld(): boolean {
     const v = this.resetPassForm.value;
