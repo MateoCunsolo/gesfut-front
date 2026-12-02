@@ -1,3 +1,90 @@
+@if (isDesktop) {
+<app-list-layout>
+  @if (detailOpen && idSelected) {
+  <div class="detail-head">
+    <button type="button" class="btn btn-ghost line" (click)="closeDetail()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg> Mis equipos</button>
+    <h3 class="detail-name">{{ nameClicked }} <i class="fa-solid fa-shirt" [style.color]="colorSelected" aria-hidden="true"></i></h3>
+  </div>
+  <div class="info detail">
+    <div class="names-tournaments">
+      <app-names-tournaments
+        [id]="idSelected"
+        (participantSelected)="onParticipantSelected($event)"
+        (globalsPlayer)="onGlobalPlayerSelected($event)"
+        (onlyGlobalTeams)="onOnlyGlobalTeams($event)"
+        (codeTournament)="onCodeTournament($event)"
+        (tournamentSelected)="onNameTournament($event)"
+      ></app-names-tournaments>
+    </div>
+    @if (clickedToOcultPlayers) {
+    <div class="players">
+      <app-players
+        [participantId]="selectedParticipantId"
+        [isGlobalTeam]="isGlobalTeams"
+        [idTeam]="idSelected"
+        [code]="codeTouranment"
+        [nameTournament]="nameTouranemt"
+        [headerName]="nameClicked"
+        (teamChanged)="onTeamChanged($event)"
+      ></app-players>
+    </div>
+    }@else {
+    <div class="player center"><p>CARGANDO DATOS...</p></div>
+    }
+  </div>
+  } @else {
+  <app-list-scoreband kicker="Tu cuenta · Organizador" [title]="scoreTitle" meta="Los equipos de tu cuenta, listos para sumar a cualquier torneo." [stats]="scoreStats" />
+  <div class="toolbar">
+    @if (teamsGlobales.length > 0) {
+    <div class="field search-field">
+      <label for="team-search-desktop">Buscar equipo</label>
+      <div class="input">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="team-search-desktop" class="q" type="search" autocomplete="off" placeholder="Nombre del equipo" (input)="searchTeams($event)" [value]="inputText">
+        @if (inputText) { <button type="button" class="clear" aria-label="Limpiar búsqueda" (click)="clearSearch()">Limpiar</button> }
+      </div>
+    </div>
+    }
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-primary" (click)="toDashboard(2)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Crear equipo</button>
+  </div>
+  <app-list-board title="Equipos" [count]="count(teamsGlobalesInputFilter.length)">
+    @for (team of teamsGlobalesInputFilter; track team.id) {
+      <div class="lrow team" (click)="openTeam(team.id)">
+        <span class="mono" aria-hidden="true">{{ initials(team) }}</span>
+        <button type="button" class="lmain" [attr.aria-label]="'Abrir equipo ' + team.name">
+          <span class="lname">{{ team.name }}@if (team.status === false) { <span class="chip chip-final">Deshabilitado</span> }</span>
+          <p class="lline">{{ lineOf(team) }}</p>
+        </button>
+        <div class="nstat"><b>{{ playersOf(team) }}</b><span>Jugadores</span></div>
+        <div class="nstat"><b>{{ tournamentsOf(team) }}</b><span>Torneos</span></div>
+        <div class="opts" (click)="$event.stopPropagation()">
+          <button type="button" class="btn btn-ghost line" aria-haspopup="menu" [attr.aria-expanded]="openMenuId === team.id" [attr.aria-label]="'Opciones de ' + team.name" (click)="toggleMenu(team.id, $event)">Opciones <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+          @if (openMenuId === team.id) {
+            <div class="menu" role="menu">
+              <button type="button" role="menuitem" (click)="closeMenu(); openTeam(team.id)">Ver jugadores y torneos</button>
+              @if (team.status !== false) { <button type="button" role="menuitem" class="danger" (click)="closeMenu(); removeTeam(team)">Eliminar equipo</button> }
+              @else { <button type="button" role="menuitem" (click)="closeMenu(); enableTeamFromList(team)">Habilitar equipo</button> }
+            </div>
+          }
+        </div>
+        <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    }@empty {
+      <div class="board-empty">
+        @if (thereAreNotTeams) {
+        <p>Todavía no creaste equipos. Para armar un torneo necesitás al menos 2.</p>
+        } @else if (teamsGlobales.length > 0) {
+        <p>No hay equipos con ese nombre.</p>
+        } @else {
+        <p role="status">Cargando equipos…</p>
+        }
+      </div>
+    }
+  </app-list-board>
+  }
+</app-list-layout>
+} @else {
 <section [ngClass]="{ centerSection: thereAreNotTeams }">
   <button (click)="toDashboard(1)" class="back-button admin-loose-back">Volver</button>
 
@@ -86,3 +173,4 @@
   <button (click)="toDashboard(2)" class="team-name">Crear equipo</button>
   }
 </section>
+}

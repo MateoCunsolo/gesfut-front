@@ -1,3 +1,60 @@
+@if (isDesktop) {
+<app-list-layout>
+  <app-list-scoreband kicker="Tu cuenta · Organizador" [title]="scoreTitle" [meta]="scoreMeta" [stats]="scoreStats" />
+  <div class="toolbar">
+    <div class="field search-field">
+      <label for="tournament-search-desktop">Buscar torneo</label>
+      <div class="input">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="tournament-search-desktop" class="q" type="search" autocomplete="off" placeholder="Nombre del torneo" (input)="onSearchChange($event)" [value]="searchQuery">
+        @if (searchQuery) { <button type="button" class="clear" aria-label="Limpiar búsqueda" (click)="clearSearch()">Limpiar</button> }
+      </div>
+    </div>
+    <div class="field">
+      <span class="lab" id="tournament-state-label">Estado</span>
+      <div class="seg" role="group" aria-labelledby="tournament-state-label">
+        @for (o of filterOptions; track o.id) {
+          <button type="button" [class.on]="filter === o.id" [attr.aria-pressed]="filter === o.id" (click)="setFilter(o.id)">{{o.label}}</button>
+        }
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-primary" (click)="changeComponent('create-tournament')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Crear torneo</button>
+  </div>
+  <app-list-board title="Torneos" [count]="count(filteredTournaments.length)">
+    @for (item of filteredTournaments; track item.code) {
+      <div class="lrow tourney" (click)="toTournament(item.code)">
+        <span class="mono" aria-hidden="true">{{initials(item)}}</span>
+        <button type="button" class="lmain" [attr.aria-label]="'Abrir torneo ' + item.name">
+          <span class="lname">{{item.name}}<span class="code">{{item.code}}</span></span>
+          <p class="lline">{{lineOf(item)}}</p>
+        </button>
+        <div class="mini-bar" role="img" [attr.aria-label]="barLabel(item)">@for (s of segmentsOf(item); track $index) {<i [class]="s"></i>}</div>
+        <div><span class="chip" [class]="'chip chip-' + chipOf(item).kind">{{chipOf(item).chip}}</span></div>
+        <div class="opts" (click)="$event.stopPropagation()">
+          <button type="button" class="btn btn-ghost line" aria-haspopup="menu" [attr.aria-expanded]="openMenuCode === item.code" [attr.aria-label]="'Opciones de ' + item.name" (click)="toggleMenu(item.code, $event)">Opciones <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+          @if (openMenuCode === item.code) {
+            <div class="menu" role="menu">
+              @if(item.isActive !== false && !item.isFinished){<button type="button" role="menuitem" (click)="closeMenu(); changeNameTournament(item.code)">Cambiar nombre</button>}
+              @if(item.isActive && !item.isFinished){<button type="button" role="menuitem" (click)="closeMenu(); editDiscipline(item)">Reglas de sanción</button>}
+              @if(item.isActive){<button type="button" role="menuitem" class="danger" (click)="closeMenu(); deleteTournament(item.code)">Eliminar torneo</button>}
+              @else{<button type="button" role="menuitem" (click)="closeMenu(); restoreTournament(item.code)">Restaurar torneo</button>}
+            </div>
+          }
+        </div>
+        <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    }@empty {
+      <div class="board-empty">
+        <p>{{searchQuery ? 'No hay torneos con ese nombre y estado.' : filter==='trash' ? 'La papelera está vacía.' : filter!=='all' ? 'No hay torneos con este estado.' : 'Todavía no tenés torneos activos.'}}</p>
+      </div>
+    }
+    @if (filteredTournaments.length) {
+      <div class="lfoot"><span class="chip chip-armado">En armado</span><span>Todavía sin calendario</span><span class="chip chip-curso">En curso</span><span>Calendario generado, quedan fechas por jugar</span><span class="chip chip-final">Finalizado</span><span>Todas las fechas jugadas</span></div>
+    }
+  </app-list-board>
+</app-list-layout>
+} @else {
 <section class="tournament-list">
   <button type="button" class="back-button admin-loose-back" (click)="changeComponent('dashboard')">Volver</button>
   <h2>Mis torneos</h2>
@@ -32,3 +89,4 @@
     }
   </div>
 </section>
+}

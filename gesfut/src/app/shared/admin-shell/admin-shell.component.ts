@@ -19,9 +19,9 @@ type TournamentItem = 'inicio' | 'equipos' | 'fixture' | 'tabla' | 'premios';
 
 const ADMIN_TITLES: Record<string, string> = {
   'dashboard': 'Panel',
-  'list-tournaments': 'Torneos',
+  'list-tournaments': 'Mis torneos',
   'create-tournament': 'Crear torneo',
-  'list-teams': 'Equipos',
+  'list-teams': 'Mis equipos',
   'create-team': 'Crear equipo',
   'lasts-matches': 'Equipos'
 };
