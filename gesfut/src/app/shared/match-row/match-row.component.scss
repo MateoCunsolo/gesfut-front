@@ -1,0 +1,38 @@
+:host { display: block; container-type: inline-size; min-width: 0; }
+:host(:first-child) .mrow { border-top-left-radius: 13px; border-top-right-radius: 13px; }
+:host(:last-child) .mrow { border-bottom-left-radius: 13px; border-bottom-right-radius: 13px; }
+:host(:not(:first-child)) .mrow { border-top: 1px solid var(--line); }
+.mrow { position: relative; display: grid; grid-template-columns: 108px minmax(0, 1fr) 88px minmax(0, 1fr); grid-template-areas: 'chip home score away' 'when when act act' 'detail detail detail detail' 'rnote rnote rnote rnote'; align-items: center; gap: 0 12px; padding: 12px 16px; background: var(--surface); }
+.mrow.pending { background: linear-gradient(90deg, color-mix(in srgb, var(--terciary-color) 12%, var(--surface)), var(--surface) 40%); box-shadow: inset 4px 0 0 var(--terciary-color); }
+.cell-chip { grid-area: chip; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.t-home { grid-area: home; }
+.sbox { grid-area: score; }
+.t-away { grid-area: away; }
+.when { grid-area: when; margin-top: 10px; }
+.act { grid-area: act; margin-top: 10px; }
+.detail { grid-area: detail; margin-top: 8px; }
+.row-note { grid-area: rnote; margin: 0; padding-top: 2px; font-size: 13px; color: var(--muted); }
+.bye-line { grid-column: 2 / -1; margin: 0; font-size: 15px; color: var(--muted); }
+.bye-line strong { color: var(--ink); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 999px; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.chip-final { background: color-mix(in srgb, var(--primary-color) 8%, transparent); color: var(--primary-color); }
+.chip-prog { background: color-mix(in srgb, var(--terciary-color) 18%, transparent); color: var(--ink); }
+.chip-bye { background: var(--line); color: var(--muted); }
+.detail-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px; border: 0; background: transparent; color: var(--primary-color); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.detail-toggle i { font-size: 10px; transition: transform 120ms ease-out; }
+.detail-toggle[aria-expanded='true'] i { transform: rotate(180deg); }
+.team { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.team.t-home { justify-content: flex-end; text-align: right; }
+.tname { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+.team.win .tname { font-weight: 700; }
+.team.lose .tname { font-weight: 500; color: var(--muted); }
+.initials { flex: 0 0 32px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--primary-color) 16%, transparent); color: var(--primary-color); font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 13px; font-weight: 700; }
+.sbox { display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 6px; background: var(--ink); color: var(--surface); font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.sbox.empty { background: color-mix(in srgb, var(--ink) 88%, var(--surface)); }
+.sbox .dash { position: relative; top: -2px; padding: 0 6px; font-size: 24px; color: var(--secondary-color); }
+.when { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 14px; line-height: 1.25; color: var(--ink); min-width: 0; }
+.when b { font-weight: 600; }
+.when span { color: var(--muted); font-size: 13px; }
+.when .def { color: var(--primary-color); font-weight: 600; }
+.when .no-time { padding: 2px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-color); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.act { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }

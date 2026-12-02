@@ -1,0 +1,99 @@
+@if (day) {
+  <div class="home" [class.blur]="showPicker">
+    <app-tournament-scoreband [tournament]="tournament" />
+
+    <section class="day" aria-labelledby="home-day-title">
+      <div class="sec-head">
+        <h3 class="sec-title" id="home-day-title">{{ label(day) }}</h3>
+        <span class="chip" [class.chip-curso]="chip.kind === 'curso'" [class.chip-done]="chip.kind === 'complete'" [class.chip-next]="chip.kind === 'pending'">{{ chip.text }}</span>
+        <span class="sec-sub">{{ subtitle }}</span>
+        @if (canSchedule) {
+          <button type="button" class="btn-secondary" (click)="scheduleAll()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Programar horarios</button>
+        }
+      </div>
+      <div class="match-list">
+        @for (match of matches; track match.id) {
+          <app-match-row [match]="match" [mode]="mode(match)" (result)="onResult(match)" />
+        } @empty {
+          <p class="empty">No hay partidos programados para esta fecha.</p>
+        }
+      </div>
+    </section>
+
+    <div class="low">
+      <article class="board standings-card">
+        <div class="board-bar"><span>Posiciones</span><span class="bar-sub">Racha: últimos 5</span></div>
+        <div class="table-wrap">
+          <table class="standings">
+            <caption class="sr-only">Posiciones del torneo</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="pos"><abbr title="Posición">Pos</abbr></th>
+                <th scope="col" class="l">Equipo</th>
+                <th scope="col"><abbr title="Partidos jugados">PJ</abbr></th>
+                <th scope="col"><abbr title="Ganados">G</abbr></th>
+                <th scope="col"><abbr title="Empatados">E</abbr></th>
+                <th scope="col"><abbr title="Perdidos">P</abbr></th>
+                <th scope="col" class="opt"><abbr title="Goles a favor">GF</abbr></th>
+                <th scope="col" class="opt"><abbr title="Goles en contra">GC</abbr></th>
+                <th scope="col"><abbr title="Diferencia de gol">DG</abbr></th>
+                <th scope="col" class="pts"><abbr title="Puntos">Pts</abbr></th>
+                <th scope="col" class="racha">Racha</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (team of tournament.participants; track team.idParticipant; let i = $index) {
+                <tr [class.lead]="i === 0 && leaderPlayed">
+                  <td class="pos">{{ i + 1 }}</td>
+                  <td class="team l" [attr.title]="team.name">{{ team.name }}</td>
+                  <td>{{ team.statistics.matchesPlayed }}</td>
+                  <td>{{ team.statistics.wins }}</td>
+                  <td>{{ team.statistics.draws }}</td>
+                  <td>{{ team.statistics.losses }}</td>
+                  <td class="opt">{{ team.statistics.goalsFor }}</td>
+                  <td class="opt">{{ team.statistics.goalsAgainst }}</td>
+                  <td>{{ diff(team.statistics.goalsFor, team.statistics.goalsAgainst) }}</td>
+                  <td class="pts">{{ team.statistics.points }}</td>
+                  <td class="racha">
+                    @for (mark of form(team.name); track $index) { <span class="rk" [class.g]="mark === 'G'" [class.e]="mark === 'E'" [class.p]="mark === 'P'">{{ mark }}</span> } @empty { <span class="rk x" aria-label="Sin partidos jugados"></span> }
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="11" class="table-empty">La tabla estará disponible cuando se agreguen los equipos.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-foot"><span><span class="rk g">G</span>Ganado</span><span><span class="rk e">E</span>Empatado</span><span><span class="rk p">P</span>Perdido</span></div>
+      </article>
+
+      <div class="side">
+        <article class="board">
+          <div class="board-bar"><span>Próxima fecha</span></div>
+          <div class="card-body">
+            <p class="big-k">{{ nextTitle }}</p>
+            @if (nextMatch; as next) {
+              <p class="mini-match"><span class="initials" aria-hidden="true">{{ initials(next.homeTeam) }}</span><span class="mini-name">{{ next.homeTeam }}</span> <span class="vs">VS</span> <span class="mini-name">{{ next.awayTeam }}</span><span class="initials" aria-hidden="true">{{ initials(next.awayTeam) }}</span></p>
+            }
+            @if (nextHint) { <p class="muted">{{ nextHint }}</p> }
+          </div>
+        </article>
+        <article class="board">
+          <div class="board-bar"><span>Goleador</span></div>
+          <div class="card-body">
+            @if (topScorer; as scorer) {
+              <div class="scorer"><span class="goals">{{ scorer.goals }}</span><div class="who-s"><b>{{ scorer.playerName }}</b><span class="muted">{{ scorer.teamName }} · {{ scorer.goals === 1 ? '1 gol' : scorer.goals + ' goles' }}</span></div></div>
+            } @else {
+              <p class="muted">{{ scorersLoaded ? 'Todavía no hay goles registrados.' : 'Cargando goleador…' }}</p>
+            }
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+  @if (showPicker) {
+    <app-time-picker class="picker" [matchId]="0" [initialDateTime]="null" [isForAllMatches]="true" [matchDayId]="day.idMatchDay" (cancelPicker)="cancelPicker()" (sendDate)="reloadAfterSchedule()" (sendAllDates)="reloadAfterSchedule()" />
+  }
+} @else {
+  <div class="empty-state"><h3>El calendario todavía no está listo</h3><p>Los encuentros aparecerán cuando se inicialice el torneo.</p></div>
+}

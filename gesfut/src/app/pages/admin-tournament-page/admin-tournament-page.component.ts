@@ -20,10 +20,12 @@ import { AddPlayerComponent } from '../../admin/list-teams/components/players/ad
 import { PrizeDashboardComponent } from "../../admin/prizes/prize-dashboard/prize-dashboard.component";
 import { NamesTeamsComponent } from '../../admin/list-teams/names-teams.component';
 import { RecapComponent } from '../../guest/recap/recap.component';
+import { TournamentHomeComponent } from '../../admin/tournament-home/tournament-home.component';
+import { adminDesktopSignal } from '../../core/utils/admin-desktop';
 
 @Component({
   selector: 'app-admin-tournament-page',
-  imports: [CommonModule, AddPlayerComponent, NavbarComponent, CreateTeamComponent, RecapComponent, ListTeamsTournamentsComponent, TournamentDashboardComponent, InitializeTournamentComponent, ListMatchDaysComponent, LoadResultComponent, LastsMatchesComponent, LeaderboardComponent, PrizeDashboardComponent],
+  imports: [CommonModule, AddPlayerComponent, NavbarComponent, CreateTeamComponent, RecapComponent, TournamentHomeComponent, ListTeamsTournamentsComponent, TournamentDashboardComponent, InitializeTournamentComponent, ListMatchDaysComponent, LoadResultComponent, LastsMatchesComponent, LeaderboardComponent, PrizeDashboardComponent],
   templateUrl: './admin-tournament-page.component.html',
   styleUrl: './admin-tournament-page.component.scss'
 })
@@ -34,6 +36,8 @@ export class AdminTournamentPageComponent  {
     return this.resultEditor?.canLeave() ?? true;
   }
 
+  /** D5: Inicio y Fixture usan el «Tablero» de escritorio desde 1024 px; por debajo queda la vista mobile de siempre. */
+  readonly desktop = adminDesktopSignal();
   activeComponent = '';
   flag: boolean = false;
   code: string = '';

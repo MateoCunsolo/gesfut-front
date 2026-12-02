@@ -92,19 +92,12 @@
   </div>
 </div>
 
-<section [class.blur]="showPicker || showGeneratePlayOffs">
-<header class="page-heading"><h2>Partidos</h2></header>
-<div class="round-bar"><div class="round-picker"><label class="sr-only" for="fixture-round">Fecha o instancia</label><select id="fixture-round" (change)="updateMatchDay($event)" [ngModel]="selectedMatchDay">@for(day of tournament.matchDays;track day.numberOfMatchDay){<option [value]="day.numberOfMatchDay">{{roundLabel(day)}}</option>}</select></div>
-@if(tournament.matchDays[selectedMatchDay];as day){<span class="info-pill" role="status">{{progressLabel || (day.isFinished ? 'Finalizada' : someMatchIsClosed() ? 'En curso' : 'Próximamente')}}</span>}</div>
-@if(tournament.matchDays[selectedMatchDay];as day){
-@if(isAuth() && !day.isFinished){<div class="page-actions"><button type="button" class="button-secondary" (click)="chargeAllDates()">Programar horarios</button></div>}
-<div class="match-grid">@for(match of day.matches;track match.id){<div class="fixture-item" [attr.id]="'fixture-match-' + match.id"><app-match-card [match]="match" [compact]="true" [roundLabel]="day.isPlayOff && day.matches.length===1 ? 'Final' : ''">
-@if(isAuth() && day.isFinished && match.isFinished && !isBye(match) && !tournament.isFinished){<div class="match-actions"><button type="button" class="button-secondary" [attr.aria-label]="'Corregir resultado de ' + match.homeTeam + ' contra ' + match.awayTeam" (click)="editResult(match.id)">Corregir resultado</button></div>}@if(isAuth() && !day.isFinished && !isBye(match)){<div class="match-actions">@if(match.isFinished || match.canLoadResult !== false){<button type="button" class="base-button" (click)="match.isFinished ? editResult(match.id) : loadResult(match.id)">{{match.isFinished ? 'Corregir resultado' : 'Cargar resultado'}}</button>@if(!match.isFinished && !match.dateTime){<span class="info-pill" role="note">Sin horario: se puede cargar el resultado</span>}}@else{<span class="info-pill" role="note">El resultado se carga desde la hora del partido</span>}<details class="more-actions"><summary [attr.aria-label]="'Más opciones de ' + match.homeTeam + ' contra ' + match.awayTeam">Más <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div><button type="button" class="button-secondary" [attr.aria-label]="'Horario de ' + match.homeTeam + ' contra ' + match.awayTeam" (click)="sendMatchId(match.id,1)"><i class="fa-regular fa-clock" aria-hidden="true"></i> Horario</button><button type="button" class="button-secondary" [attr.aria-label]="'Cancha de ' + match.homeTeam + ' contra ' + match.awayTeam" (click)="sendMatchId(match.id,2)"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Cancha</button></div></details></div>}
-</app-match-card>@if(day.isPlayOff && match.vsMatchIdWhoWin){<p class="bracket-note">El ganador juega contra el ganador de {{ bracketRival(day, match.vsMatchIdWhoWin) }}.</p>}</div>}@empty{<div class="empty-state">No hay partidos programados para esta fecha.</div>}</div>
-  <div class="btn-container" [class.day-actions]="isAuth()">
+<ng-template #globalActions>
     @if(tournament.isFinished){<span class="info-pill" role="status">Torneo finalizado</span>}
     @if(isAuth() && canFinishTournament){<button class="base-button" (click)="finishTournament()">Finalizar torneo</button>}
     @if(isAuth() && addTeamMode){<button type="button" class="button-secondary" (click)="addTeamToTournament()">Sumar equipo</button>}
+</ng-template>
+<ng-template #dayActions>
     @if(isAuth() && !tournament.isFinished){
         <p class="day-actions-help">Acciones de toda la fecha</p>
         <p id="close-date-status" class="day-actions-status" role="status">{{closeDateStatusText()}}</p>
@@ -130,5 +123,58 @@
           <button class="base-button" [disabled]="busy" [attr.aria-busy]="busy" (click)="closeMatchDay(true, 'torneo')">Cerrar torneo</button>
         }
   }
-  </div>
+</ng-template>
+
+@if (desktop()) {
+<section class="fx" [class.blur]="showPicker || showGeneratePlayOffs">
+  @if (tournament.matchDays.length) {
+    <app-tournament-scoreband [tournament]="tournament" />
+    <div class="btn-container tournament-actions"><ng-container [ngTemplateOutlet]="globalActions" /></div>
+    <ol class="timeline" aria-label="Fechas del torneo">
+      @for (i of timelineIndexes; track i) {
+        @let d = tournament.matchDays[i];
+        <li class="tl-item" [class.now]="i === currentIndex" [class.done]="d.isFinished">
+          <span class="tl-dot" aria-hidden="true">{{ d.isFinished ? '✓' : d.numberOfMatchDay + 1 }}</span>
+          <div class="tl-head">
+            <h3 class="tl-heading"><button type="button" class="tl-toggle" [attr.aria-expanded]="isOpen(i)" [attr.aria-controls]="'fx-day-' + i" (click)="toggleDay(i)">
+              <span class="tl-title">{{ roundLabel(d) }}</span>
+              <span class="chip" [class.chip-curso]="dayChip(d).kind === 'curso'" [class.chip-done]="dayChip(d).kind === 'complete'" [class.chip-next]="dayChip(d).kind === 'pending'">{{ dayChip(d).text }}</span>
+              <span class="tl-date">{{ daySubtitle(d) }}</span>
+              <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path [attr.d]="isOpen(i) ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'"/></svg>
+            </button></h3>
+            @if (isAuth() && !d.isFinished) {
+              <button type="button" class="btn-secondary" (click)="scheduleDay(i)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Programar horarios</button>
+            }
+          </div>
+          @if (isOpen(i)) {
+            <div class="match-list" [id]="'fx-day-' + i" [class.now]="i === currentIndex">
+              @for (match of dayMatches(d); track match.id) {
+                <div class="fixture-item" [attr.id]="'fixture-match-' + match.id">
+                  <app-match-row [match]="match" [mode]="rowMode(d, match)" [compact]="d.isFinished" [allowSchedule]="rowMode(d, match) === 'open'" [note]="bracketNote(d, match)" (result)="onRowResult(i, match)" (schedule)="onRowSchedule(i, match, $event)" />
+                </div>
+              } @empty { <p class="empty-row">No hay partidos programados para esta fecha.</p> }
+            </div>
+            @if (i === selectedMatchDay && isAuth() && !tournament.isFinished) {
+              <div class="btn-container day-actions day-panel"><ng-container [ngTemplateOutlet]="dayActions" /></div>
+            }
+          }
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="empty-state"><h3>El calendario todavía no está listo</h3><p>Los encuentros aparecerán cuando se inicialice el torneo.</p></div>
+  }
+</section>
+} @else {
+<section [class.blur]="showPicker || showGeneratePlayOffs">
+<header class="page-heading"><h2>Partidos</h2></header>
+<div class="round-bar"><div class="round-picker"><label class="sr-only" for="fixture-round">Fecha o instancia</label><select id="fixture-round" (change)="updateMatchDay($event)" [ngModel]="selectedMatchDay">@for(day of tournament.matchDays;track day.numberOfMatchDay){<option [value]="day.numberOfMatchDay">{{roundLabel(day)}}</option>}</select></div>
+@if(tournament.matchDays[selectedMatchDay];as day){<span class="info-pill" role="status">{{progressLabel || (day.isFinished ? 'Finalizada' : someMatchIsClosed() ? 'En curso' : 'Próximamente')}}</span>}</div>
+@if(tournament.matchDays[selectedMatchDay];as day){
+@if(isAuth() && !day.isFinished){<div class="page-actions"><button type="button" class="button-secondary" (click)="chargeAllDates()">Programar horarios</button></div>}
+<div class="match-grid">@for(match of day.matches;track match.id){<div class="fixture-item" [attr.id]="'fixture-match-' + match.id"><app-match-card [match]="match" [compact]="true" [roundLabel]="day.isPlayOff && day.matches.length===1 ? 'Final' : ''">
+@if(isAuth() && day.isFinished && match.isFinished && !isBye(match) && !tournament.isFinished){<div class="match-actions"><button type="button" class="button-secondary" [attr.aria-label]="'Corregir resultado de ' + match.homeTeam + ' contra ' + match.awayTeam" (click)="editResult(match.id)">Corregir resultado</button></div>}@if(isAuth() && !day.isFinished && !isBye(match)){<div class="match-actions">@if(match.isFinished || match.canLoadResult !== false){<button type="button" class="base-button" (click)="match.isFinished ? editResult(match.id) : loadResult(match.id)">{{match.isFinished ? 'Corregir resultado' : 'Cargar resultado'}}</button>@if(!match.isFinished && !match.dateTime){<span class="info-pill" role="note">Sin horario: se puede cargar el resultado</span>}}@else{<span class="info-pill" role="note">El resultado se carga desde la hora del partido</span>}<details class="more-actions"><summary [attr.aria-label]="'Más opciones de ' + match.homeTeam + ' contra ' + match.awayTeam">Más <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div><button type="button" class="button-secondary" [attr.aria-label]="'Horario de ' + match.homeTeam + ' contra ' + match.awayTeam" (click)="sendMatchId(match.id,1)"><i class="fa-regular fa-clock" aria-hidden="true"></i> Horario</button><button type="button" class="button-secondary" [attr.aria-label]="'Cancha de ' + match.homeTeam + ' contra ' + match.awayTeam" (click)="sendMatchId(match.id,2)"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Cancha</button></div></details></div>}
+</app-match-card>@if(day.isPlayOff && match.vsMatchIdWhoWin){<p class="bracket-note">El ganador juega contra el ganador de {{ bracketRival(day, match.vsMatchIdWhoWin) }}.</p>}</div>}@empty{<div class="empty-state">No hay partidos programados para esta fecha.</div>}</div>
+  <div class="btn-container" [class.day-actions]="isAuth()"><ng-container [ngTemplateOutlet]="globalActions" /><ng-container [ngTemplateOutlet]="dayActions" /></div>
 }@else{<div class="empty-state"><h3>El calendario todavía no está listo</h3><p>Los encuentros aparecerán cuando se inicialice el torneo.</p></div>}</section>
+}

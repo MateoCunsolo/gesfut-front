@@ -1,0 +1,32 @@
+/* ==================== D5: Fixture «Tablero» (>= 1024 px, solo admin) ==================== */
+.fx { display: flex; flex-direction: column; gap: 20px; }
+/* El host de la página deja 24 px de padding: se compensa para alinear con la barra de título. */
+@media (min-width: 1024px) { .fx { margin-inline: -24px; } }
+.tournament-actions { margin-top: 0; }
+.tournament-actions:empty { display: none; }
+.timeline { position: relative; display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0 0 0 36px; list-style: none; }
+.timeline::before { content: ''; position: absolute; left: 11px; top: 14px; bottom: 14px; width: 2px; background: var(--line); }
+.tl-item { position: relative; }
+.tl-dot { position: absolute; left: -36px; top: 12px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--primary-color); box-shadow: 0 0 0 4px var(--bg-color); color: var(--surface); font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 12px; font-weight: 800; }
+.tl-item.now .tl-dot { background: var(--terciary-color); color: var(--ink); }
+.tl-head { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.tl-heading { flex: 1 1 auto; min-width: 0; margin: 0; font: inherit; }
+.tl-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tl-title { font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 22px; font-weight: 800; letter-spacing: .04em; line-height: 1; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.tl-item.done .tl-title { font-size: 19px; }
+.tl-date { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--muted); }
+.caret { flex: 0 0 18px; width: 18px; height: 18px; margin-left: auto; color: var(--muted); }
+.tl-toggle:focus-visible, .btn-secondary:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 3px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.chip-curso { background: color-mix(in srgb, var(--terciary-color) 18%, transparent); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--terciary-color) 60%, transparent); }
+.chip-curso::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--terciary-color); }
+.chip-done { background: var(--primary-soft); color: var(--primary-color); }
+.chip-next { background: var(--line); color: var(--muted); }
+.btn-secondary { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--primary-color); border-radius: 10px; background: var(--surface); color: var(--primary-color); font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease-out; }
+.btn-secondary:hover { background: var(--primary-soft); }
+.timeline .match-list { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 6px 24px color-mix(in srgb, var(--ink) 10%, transparent); }
+.timeline .match-list.now { border-color: color-mix(in srgb, var(--terciary-color) 55%, transparent); }
+.fixture-item { min-width: 0; }
+.empty-row { margin: 0; padding: 20px; text-align: center; color: var(--muted); }
+.day-panel { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); align-items: center; }
+@media (prefers-reduced-motion: reduce) { .btn-secondary { transition: none; } }

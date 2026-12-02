@@ -26,12 +26,16 @@ import { EventRequest, MatchDateResponse } from '../../../core/models/matchReque
 import { FormsModule } from '@angular/forms';
 import { TeamResponse } from '../../../core/models/teamResponse';
 import { canLoadResultFromDateTime } from '../../../core/utils/can-load-result';
+import { adminDesktopSignal } from '../../../core/utils/admin-desktop';
+import { currentDayIndex, dayState, formatDayRange, pendingLabel, rowMode as rowModeFor, sortedMatches, timelineOrder } from '../../../core/utils/tournament-board';
+import { MatchRowComponent } from '../../../shared/match-row/match-row.component';
+import { TournamentScorebandComponent } from '../../../shared/tournament-scoreband/tournament-scoreband.component';
 
 @Component({
   selector: 'app-list-match-days',
-  imports: [MatchCardComponent, CommonModule, TimepickerDatepickerIntegrationExample, FormsModule],
+  imports: [MatchCardComponent, CommonModule, TimepickerDatepickerIntegrationExample, FormsModule, MatchRowComponent, TournamentScorebandComponent],
   templateUrl: './list-match-days.component.html',
-  styleUrls: ['./list-match-days.component.scss']
+  styleUrls: ['./list-match-days.component.scss', './list-match-days.desktop.scss']
 })
 export class ListMatchDaysComponent implements OnInit {
   /** Plan 22/10 #2: fecha libre (rival "Free" o dado de baja). */
@@ -234,7 +238,7 @@ export class ListMatchDaysComponent implements OnInit {
     if (id == null) return;
     const el = document.getElementById('fixture-match-' + id);
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const btn = el?.querySelector('button.base-button') as HTMLElement | null;
+    const btn = el?.querySelector('button.base-button, button.btn-primary') as HTMLElement | null;
     btn?.focus();
   }
   onCloseDateClick(closeKind: 'fecha' | 'playoffs' | 'torneo' = 'fecha') {
@@ -244,6 +248,48 @@ export class ListMatchDaysComponent implements OnInit {
   }
 
   roundLabel = roundLabel;
+
+  /** D5: desde 1024 px en el admin el Fixture se muestra como «Tablero» (línea de tiempo por fecha). */
+  readonly desktop = adminDesktopSignal();
+  private readonly openOverride = new Map<number, boolean>();
+  get timelineIndexes(): number[] { return timelineOrder(this.tournament.matchDays); }
+  get currentIndex(): number { return currentDayIndex(this.tournament.matchDays); }
+  /** La fecha elegida y, en torneos cortos (hasta 4 fechas), todas, quedan desplegadas; el resto, plegadas. */
+  isOpen(index: number): boolean {
+    const chosen = this.openOverride.get(index);
+    return chosen ?? (index === this.selectedMatchDay || this.tournament.matchDays.length <= 4);
+  }
+  /** Las acciones de la fecha (cerrar, reabrir, MVP, playoffs) siempre actúan sobre la fecha elegida. */
+  selectDay(index: number): void { if (index !== this.selectedMatchDay) this.updateMatchDay(index); }
+  toggleDay(index: number): void {
+    const open = !this.isOpen(index);
+    this.openOverride.set(index, open);
+    if (open) this.selectDay(index);
+  }
+  dayChip(day: MatchDayResponse): { text: string; kind: 'complete' | 'curso' | 'pending' } {
+    const kind = dayState(day);
+    return { text: kind === 'complete' ? 'Completa' : kind === 'curso' ? 'En curso' : 'Próxima', kind };
+  }
+  daySubtitle(day: MatchDayResponse): string {
+    return [formatDayRange(day), day.isFinished ? '' : pendingLabel(day)].filter(Boolean).join(' · ');
+  }
+  dayMatches(day: MatchDayResponse): MatchResponse[] { return sortedMatches(day); }
+  rowMode(day: MatchDayResponse, match: MatchResponse) { return rowModeFor(day, match, this.tournament.isFinished, this.isAuth()); }
+  bracketNote(day: MatchDayResponse, match: MatchResponse): string {
+    return day.isPlayOff && match.vsMatchIdWhoWin ? 'El ganador juega contra el ganador de ' + this.bracketRival(day, match.vsMatchIdWhoWin) + '.' : '';
+  }
+  onRowResult(index: number, match: MatchResponse): void {
+    this.selectDay(index);
+    if (match.isFinished) this.editResult(match.id); else this.loadResult(match.id);
+  }
+  onRowSchedule(index: number, match: MatchResponse, option: 1 | 2): void {
+    this.selectDay(index);
+    this.sendMatchId(match.id, option);
+  }
+  scheduleDay(index: number): void {
+    this.selectDay(index);
+    this.chargeAllDates();
+  }
 
   private pendingCloseKind: 'fecha' | 'playoffs' | 'torneo' = 'fecha';
   closeSuccessText(status: boolean): string {
@@ -493,12 +539,13 @@ export class ListMatchDaysComponent implements OnInit {
   }
 
   orderForDateMatchDay() {
-    if (this.tournament.matchDays[this.selectedMatchDay].matches[0].dateTime) {
+    // D5: con horarios a medias (algunos partidos con hora y otros sin), returnHour rompia con null; los sin horario van al final.
+    if (this.tournament.matchDays[this.selectedMatchDay].matches.some((match) => match.dateTime)) {
       this.tournament.matchDays[this.selectedMatchDay].matches.sort((a, b) => {
         if (isByeMatch(a)) {
           return 1;
         }
-        if (this.returnHour(a.dateTime) > this.returnHour(b.dateTime)) {
+        if ((this.returnHour(a.dateTime) || '99:99') > (this.returnHour(b.dateTime) || '99:99')) {
           return 1;
         } else {
           return -1;
@@ -508,8 +555,7 @@ export class ListMatchDaysComponent implements OnInit {
   }
 
   returnHour(dateTime: string) {
-    const dateTimeString = dateTime;
-    const time = dateTimeString.split('|')[1].trim().split(' ')[0];
+    const time = dateTime?.split('|')[1]?.trim().split(' ')[0] ?? '';
     return time;
   }
 
