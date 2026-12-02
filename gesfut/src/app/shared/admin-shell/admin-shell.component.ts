@@ -5,9 +5,7 @@ import { filter } from 'rxjs';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { TournamentService } from '../../core/services/tournament/tournament.service';
 import { SessionService } from '../../core/services/manager/session.service';
-import { AlertService } from '../../core/services/alert.service';
 import { TeamResponse } from '../../core/models/teamResponse';
-import { shareTournament } from '../../core/utils/share-tournament';
 import { PwaInstallMenuItemComponent } from '../pwa-status/pwa-install-menu-item.component';
 
 /**
@@ -15,7 +13,7 @@ import { PwaInstallMenuItemComponent } from '../pwa-status/pwa-install-menu-item
  * Por debajo de 1024 estos componentes no se muestran y queda la plantilla mobile.
  */
 type MainItem = 'panel' | 'torneos' | 'equipos' | 'ayuda';
-type TournamentItem = 'inicio' | 'equipos' | 'fixture' | 'tabla' | 'premios';
+type TournamentItem = 'inicio' | 'equipos' | 'fixture' | 'tabla' | 'premios' | 'compartir';
 
 const ADMIN_TITLES: Record<string, string> = {
   'dashboard': 'Panel',
@@ -84,7 +82,7 @@ function adminShellState() {
           } @else if (resultLock()) {
             <button type="button" class="side-item muted" aria-disabled="true" title="Guardá o descartá el resultado para salir">Compartir</button>
           } @else {
-            <button type="button" class="side-item" (click)="share()">Compartir</button>
+            <button type="button" class="side-item" [class.active]="activeTournament() === 'compartir'" [attr.aria-current]="activeTournament() === 'compartir' ? 'page' : null" (click)="share()">Compartir</button>
           }
         </nav>
       </section>
@@ -120,7 +118,6 @@ export class AdminSidebarComponent {
   protected readonly s = adminShellState();
   private readonly tournamentService = inject(TournamentService);
   private readonly session = inject(SessionService);
-  private readonly alerts = inject(AlertService);
 
   readonly mainItems: { id: MainItem; label: string }[] = [
     { id: 'panel', label: 'Panel' },
@@ -156,6 +153,7 @@ export class AdminSidebarComponent {
       case 'match-days': case 'load-result': return 'fixture';
       case 'leaderboard': return 'tabla';
       case 'prizes': return 'premios';
+      case 'share': return 'compartir';
       default: return null;
     }
   });
@@ -180,14 +178,16 @@ export class AdminSidebarComponent {
       equipos: withCalendar ? 'list-teams-tournament' : 'initialize',
       fixture: 'match-days',
       tabla: 'leaderboard',
-      premios: 'prizes'
+      premios: 'prizes',
+      compartir: 'share'
     };
     this.s.dashboard.setActiveTournamentComponent(target[item]);
   }
 
+  /** Tanda 3a: «Compartir» abre su pantalla (link, código y vista previa); el diálogo rápido sigue en mobile y en el menú de usuario. */
   share(): void {
     if (this.resultLock()) return;
-    void shareTournament(this.s.tournamentCode(), this.alerts);
+    this.s.dashboard.setActiveTournamentComponent('share');
   }
 
   logout(): Promise<void> { return logoutFrom(this.s.router, this.session); }

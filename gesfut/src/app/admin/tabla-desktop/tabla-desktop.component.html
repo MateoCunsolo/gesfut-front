@@ -1,0 +1,84 @@
+<section class="tabla" aria-label="Tabla de posiciones">
+  <app-tournament-band [tournament]="tournament" variant="full" />
+  <div class="grid">
+    <div class="left">
+      <article class="board">
+        <div class="board-bar"><span>Posiciones</span><span class="bar-sub">Racha: últimos 5 partidos</span></div>
+        <table class="standings">
+          <caption class="sr-only">Clasificación de los equipos del torneo</caption>
+          <colgroup><col class="c-pos"><col><col class="c-n"><col class="c-s"><col class="c-s"><col class="c-s"><col class="c-n"><col class="c-n"><col class="c-d"><col class="c-pts"><col class="c-form"></colgroup>
+          <thead><tr>
+            <th scope="col" class="pos">Pos</th><th scope="col" class="l">Equipo</th>
+            <th scope="col"><abbr title="Partidos jugados">PJ</abbr></th><th scope="col"><abbr title="Ganados">G</abbr></th><th scope="col"><abbr title="Empatados">E</abbr></th><th scope="col"><abbr title="Perdidos">P</abbr></th>
+            <th scope="col"><abbr title="Goles a favor">GF</abbr></th><th scope="col"><abbr title="Goles en contra">GC</abbr></th><th scope="col"><abbr title="Diferencia de gol">DG</abbr></th>
+            <th scope="col" class="pts">Pts</th><th scope="col" class="racha">Racha</th>
+          </tr></thead>
+          <tbody>
+            @for (team of tournament.participants; track team.idParticipant; let i = $index) {
+              <tr [class.lead]="i === 0 && hasGames" [class.champion]="isChampion(team)">
+                <td class="pos">{{ i + 1 }}</td>
+                <td class="team l"><div class="team-cell"><span class="initials" aria-hidden="true">{{ initials(team.name) }}</span><span class="n" [attr.title]="team.name">{{ team.name }}</span>@if (isChampion(team)) { <span class="trophy" title="{{ championLabel(team) }}">{{ championLabel(team) }}</span> }</div></td>
+                <td>{{ team.statistics.matchesPlayed }}</td><td>{{ team.statistics.wins }}</td><td>{{ team.statistics.draws }}</td><td>{{ team.statistics.losses }}</td>
+                <td>{{ team.statistics.goalsFor }}</td><td>{{ team.statistics.goalsAgainst }}</td><td>{{ diff(team.statistics.goalsFor, team.statistics.goalsAgainst) }}</td>
+                <td class="pts">{{ team.statistics.points }}</td>
+                <td class="racha">@for (mark of form(team); track $index) { <span class="rk" [class.g]="mark === 'G'" [class.e]="mark === 'E'" [class.p]="mark === 'P'" [attr.aria-label]="mark === 'G' ? 'Ganó' : mark === 'E' ? 'Empató' : 'Perdió'">{{ mark }}</span> } @empty { <span class="no-form" aria-label="Sin partidos jugados">–</span> }</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="11" class="table-empty">La clasificación estará disponible cuando se agreguen los equipos.</td></tr>
+            }
+          </tbody>
+        </table>
+        <div class="legend-foot"><span><span class="rk g">G</span>Ganado</span><span><span class="rk e">E</span>Empatado</span><span><span class="rk p">P</span>Perdido</span><span class="r">3 puntos por partido ganado · 1 por empate</span></div>
+      </article>
+
+      <article class="board">
+        <div class="board-bar"><span>Resumen del torneo</span>@if (lastDayLabel) { <span class="bar-sub">{{ lastDayLabel }}</span> }</div>
+        <div class="crit">
+          <div><span class="k">Goles</span><span class="v">{{ summary.goals }}</span><span class="s">en {{ pluralize(summary.played, 'partido jugado', 'partidos jugados') }}</span></div>
+          <div><span class="k">Promedio</span><span class="v">{{ decimal(summary.average) }} <small>por partido</small></span><span class="s">@if (summary.bestAttack) { Mejor ataque: {{ summary.bestAttack.team }}, {{ pluralize(summary.bestAttack.goalsFor, 'gol', 'goles') }} a favor } @else { Todavía sin partidos jugados }</span></div>
+          <div><span class="k">Mejor diferencia</span><span class="v">@if (summary.bestDiff) { {{ summary.bestDiff.label }} <small>{{ summary.bestDiff.team }}</small> } @else { – }</span><span class="s">@if (summary.bestDiff) { {{ summary.bestDiff.goalsFor }} a favor · {{ summary.bestDiff.goalsAgainst }} en contra } @else { Todavía sin partidos jugados }</span></div>
+          <div><span class="k">Partidos</span><span class="v">{{ summary.played }} <small>de {{ summary.total }}</small></span><span class="s">{{ summary.pendingNote }}</span></div>
+        </div>
+        <div class="order-note"><span><span class="ostep">1</span><b>Puntos</b></span><span aria-hidden="true">›</span><span><span class="ostep">2</span><b>Diferencia de gol (DG)</b></span><span aria-hidden="true">›</span><span><span class="ostep">3</span><b>Goles a favor (GF)</b></span><span class="r">Así se desempata la tabla; después, enfrentamiento directo y fair play.</span></div>
+      </article>
+    </div>
+
+    <div class="right">
+      <article class="board grow">
+        <div class="board-bar"><span>Goleadores</span><span class="bar-sub">Top 3</span></div>
+        <ol class="scorers">
+          @for (player of scorers; track $index; let i = $index) {
+            <li class="sc-row" [class.first]="i === 0">
+              <span class="sc-rank">{{ i + 1 }}</span><span class="initials" aria-hidden="true">{{ initials(player.teamName) }}</span>
+              <div class="sc-who"><b [attr.title]="player.playerName">{{ player.playerName }}</b><span>{{ player.teamName }}</span></div>
+              <div class="sc-goals">{{ player.goals }}<small>{{ goalsLabel(player.goals) }}</small></div>
+            </li>
+          } @empty {
+            <li class="side-empty">{{ statsLoaded ? 'Todavía no hay goles registrados.' : 'Cargando goleadores…' }}</li>
+          }
+        </ol>
+      </article>
+
+      <article class="board">
+        <div class="board-bar"><span>Valla menos vencida</span></div>
+        @if (defense) {
+          <div class="valla"><span class="big">{{ defense.goalsAgainst }}</span><div><b>{{ defense.team }}</b><span>{{ defenseText() }}</span></div></div>
+        } @else {
+          <p class="side-empty">Todavía no hay partidos jugados.</p>
+        }
+      </article>
+
+      @if (hasCards) {
+        <article class="board">
+          <div class="board-bar"><span>Tarjetas</span><span class="bar-sub">Top 3</span></div>
+          <div class="cards">
+            <section aria-label="Amarillas"><h3><span class="card-dot yellow" aria-hidden="true"></span> Amarillas</h3>
+              <ol>@for (p of yellows; track $index) { <li><span><b>{{ p.playerName }}</b><small>{{ p.teamName }}</small></span><strong>{{ p.yellowCards }}</strong></li> } @empty { <li class="side-empty">Sin amarillas.</li> }</ol></section>
+            <section aria-label="Rojas"><h3><span class="card-dot red" aria-hidden="true"></span> Rojas</h3>
+              <ol>@for (p of reds; track $index) { <li><span><b>{{ p.playerName }}</b><small>{{ p.teamName }}</small></span><strong>{{ p.redCards }}</strong></li> } @empty { <li class="side-empty">Sin rojas.</li> }</ol></section>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

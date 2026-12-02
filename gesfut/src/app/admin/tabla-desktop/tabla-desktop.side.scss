@@ -1,0 +1,50 @@
+/* Tanda 3a: Tabla (desktop), resumen, goleadores, valla y tarjetas. Segunda hoja del componente, para respetar el presupuesto de estilos. */
+/* resumen */
+.crit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1; }
+.crit > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px 18px; border-left: 1px solid var(--line); }
+.crit > div:first-child { border-left: 0; }
+.crit .k { font-family: var(--font-display); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.crit .v { font-family: var(--font-display); font-size: 34px; font-weight: 800; line-height: 1.05; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.crit .v small { font-size: 16px; font-weight: 700; letter-spacing: .02em; color: var(--muted); }
+.crit .s { font-size: 13px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.order-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.order-note b { font-weight: 600; color: var(--ink); }
+.order-note .r { margin-left: auto; }
+.ostep { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-color); font-family: var(--font-display); font-size: 12px; font-weight: 800; }
+
+/* goleadores / valla / tarjetas */
+.scorers { display: flex; flex-direction: column; flex: 1; margin: 0; padding: 0; list-style: none; }
+.sc-row { display: grid; grid-template-columns: 36px 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; flex: 1; min-height: 74px; padding: 0 16px; }
+.sc-row + .sc-row { border-top: 1px solid var(--line); }
+.sc-row.first { background: linear-gradient(90deg, var(--primary-soft), transparent 85%); box-shadow: inset 4px 0 0 var(--terciary-color); }
+.sc-rank { font-family: var(--font-display); font-size: 22px; font-weight: 800; text-align: center; color: var(--primary-color); }
+.sc-row.first .sc-rank { color: var(--terciary-color); }
+.sc-who { min-width: 0; }
+.sc-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.sc-who span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
+.sc-goals { font-family: var(--font-display); font-size: 40px; font-weight: 800; line-height: 1; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sc-goals small { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-align: right; text-transform: uppercase; color: var(--muted); }
+.valla { display: flex; align-items: center; gap: 16px; padding: 16px; }
+.valla .big { min-width: 44px; font-family: var(--font-display); font-size: 56px; font-weight: 800; line-height: 1; text-align: center; color: var(--ink); }
+.valla b { display: block; font-size: 17px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.valla span:not(.big) { display: block; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.side-empty { margin: 0; padding: 20px 16px; list-style: none; font-size: 14px; color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards section + section { border-left: 1px solid var(--line); }
+.cards h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px 4px; font-family: var(--font-display); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cards ol { margin: 0; padding: 0 0 6px; list-style: none; }
+.cards li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 16px; font-size: 14px; }
+.cards li span { min-width: 0; }
+.cards li b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ink); }
+.cards li small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+.cards li strong { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--ink); }
+.cards .side-empty { padding: 6px 16px; }
+.card-dot { width: 10px; height: 14px; border-radius: 2px; }
+.card-dot.yellow { background: var(--terciary-color); }
+.card-dot.red { background: var(--error-color); }
+
+@container (min-width: 1000px) {
+  .grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; }
+  .right { display: flex; }
+  .right > .grow { grid-row: auto; flex: 1; }
+}

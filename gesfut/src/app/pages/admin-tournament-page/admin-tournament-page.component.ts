@@ -20,10 +20,11 @@ import { AddPlayerComponent } from '../../admin/list-teams/components/players/ad
 import { PrizeDashboardComponent } from "../../admin/prizes/prize-dashboard/prize-dashboard.component";
 import { NamesTeamsComponent } from '../../admin/list-teams/names-teams.component';
 import { RecapComponent } from '../../guest/recap/recap.component';
+import { ShareViewComponent } from '../../admin/share-view/share-view.component';
 
 @Component({
   selector: 'app-admin-tournament-page',
-  imports: [CommonModule, AddPlayerComponent, NavbarComponent, CreateTeamComponent, RecapComponent, ListTeamsTournamentsComponent, TournamentDashboardComponent, InitializeTournamentComponent, ListMatchDaysComponent, LoadResultComponent, LastsMatchesComponent, LeaderboardComponent, PrizeDashboardComponent],
+  imports: [CommonModule, AddPlayerComponent, NavbarComponent, CreateTeamComponent, RecapComponent, ListTeamsTournamentsComponent, TournamentDashboardComponent, InitializeTournamentComponent, ListMatchDaysComponent, LoadResultComponent, LastsMatchesComponent, LeaderboardComponent, PrizeDashboardComponent, ShareViewComponent],
   templateUrl: './admin-tournament-page.component.html',
   styleUrl: './admin-tournament-page.component.scss'
 })
