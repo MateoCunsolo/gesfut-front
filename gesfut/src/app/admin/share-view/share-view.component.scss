@@ -15,6 +15,10 @@
 .code-ticket { display: flex; align-items: center; gap: 20px; padding: 12px 20px; border: 1.5px dashed color-mix(in srgb, var(--primary-color) 40%, transparent); border-radius: 10px; background: var(--bg-color); }
 .code-ticket .cv { padding-left: .14em; font-family: var(--font-display); font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: .1em; color: var(--primary-color); user-select: all; white-space: nowrap; flex: none; }
 .code-ticket p { flex: 1; min-width: 0; max-width: 240px; margin: 0; padding-left: 20px; border-left: 1px solid var(--line); font-size: 14px; line-height: 1.4; color: var(--muted); }
+/* M1: codigos largos (UUID de 36 caracteres) se achican segun el ancho y pueden partirse; la nota pasa abajo. Nunca recorte ni scroll X. */
+.code-ticket.long { flex-direction: column; align-items: stretch; gap: 10px; }
+.code-ticket.long .cv { flex: 0 1 auto; min-width: 0; padding-left: 0; font-size: clamp(18px, 3.4cqi, 30px); letter-spacing: .02em; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+.code-ticket.long p { max-width: none; padding-left: 0; border-left: 0; }
 .linkrow { display: flex; align-items: stretch; gap: 12px; }
 .ro { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-color); color: var(--ink); }
 .ro:focus-within { outline: 3px solid var(--primary-color); outline-offset: 2px; }

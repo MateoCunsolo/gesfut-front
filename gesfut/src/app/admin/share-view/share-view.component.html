@@ -9,7 +9,7 @@
         <p class="sh-lead">Compartí el link con los equipos para que sigan los partidos, la tabla y los resultados.</p>
         <div>
           <span class="lbl">Código</span>
-          <div class="code-ticket"><span class="cv" aria-label="Código del torneo">{{ code }}</span><p>Quien tenga solo el código lo pega en el inicio de {{ host }}.</p></div>
+          <div class="code-ticket" [class.long]="code.length > 10"><span class="cv" aria-label="Código del torneo">{{ code }}</span><p>Quien tenga solo el código lo pega en el inicio de {{ host }}.</p></div>
         </div>
         <div>
           <label class="lbl" for="share-link">Link público</label>

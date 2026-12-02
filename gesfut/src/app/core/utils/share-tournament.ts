@@ -29,6 +29,7 @@ export async function shareTournament(code: string | null | undefined, alerts: A
   const result = await alerts.saherdLinkAlert('Compartir torneo', link);
   if (!result.isConfirmed) return;
   await copyText(link);
+  markTournamentShared(code);
   alerts.successAlert('Link copiado');
 }
 
@@ -38,13 +39,13 @@ async function copyText(text: string): Promise<void> {
     const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
     document.execCommand('copy'); document.body.removeChild(t);
   }
-  markTournamentShared(code);
 }
 
 /** D5 (desktop): copia el link público directo, sin el dialogo intermedio. Sin código no arma un link vacío. */
 export async function copyTournamentLink(code: string | null | undefined, alerts: AlertService): Promise<void> {
   if (!code) { alerts.errorAlert('Abrí un torneo para compartirlo.'); return; }
   await copyText(tournamentPublicLink(code));
+  markTournamentShared(code);
   alerts.successAlert('Link copiado');
 }
 
