@@ -11,10 +11,16 @@ test('localStorage no disponible no rompe', () => {
   const bad = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); } };
   assert.equal(isPwaHintDismissed(bad), false); assert.doesNotThrow(() => dismissPwaHint(bad)); assert.equal(isPwaHintDismissed(null), false);
 });
-test('template: boton Cerrar aviso y no se renderiza con la clave', () => {
+test('template: toast A cerrable, textos de Spec 1 y oculto en admin', () => {
   const c = readFileSync(new URL('../src/app/shared/pwa-status/pwa-status.component.ts', import.meta.url), 'utf8');
-  assert.match(c, /@if \(showIosHint\(\)\) \{ <p>Para instalar Gesfut en iPhone[^]*?<button type="button" aria-label="Cerrar aviso" \(click\)="closeIosHint\(\)">&times;<\/button> \}/);
-  assert.match(c, /showIosHint\(\): boolean \{ return this\.pwa\.iosInstallHelp\(\) && !this\.iosHintDismissed\(\); \}/);
-  assert.match(c, /signal\(isPwaHintDismissed\(\)\)/);
-  assert.doesNotMatch(c, /@if \(pwa\.iosInstallHelp\(\)\)/);
+  assert.match(c, /aria-label="Cerrar aviso"/);
+  assert.match(c, /dismissInstallNotice/);
+  assert.match(c, /installNoticeDismissed/);
+  assert.match(c, /Podés instalar Gesfut en este dispositivo\./);
+  assert.match(c, /tocá Compartir y elegí «Agregar a pantalla de inicio»\./);
+  assert.match(c, /isAdminRoute/);
+  assert.match(c, /class="install-toast"/);
+  assert.match(c, /position:\s*fixed/);
+  assert.doesNotMatch(c, /Instalar Gesfut<\/button>/);
+  assert.doesNotMatch(c, /closeIosHint/);
 });

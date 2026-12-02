@@ -4,10 +4,11 @@ import { Component, HostListener, inject } from '@angular/core';
 import { SessionService } from '../../core/services/manager/session.service';
 import { Router } from '@angular/router';
 import { AlertService } from '../../core/services/alert.service';
+import { PwaInstallMenuItemComponent } from '../pwa-status/pwa-install-menu-item.component';
 
 @Component({
   selector: 'app-user',
-  imports: [],
+  imports: [PwaInstallMenuItemComponent],
   templateUrl: './user.component.html',
   styleUrls: ['./user.component.scss'],
 })
