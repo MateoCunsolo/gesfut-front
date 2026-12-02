@@ -1,6 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { PwaService } from '../../core/services/pwa.service';
-import { dismissPwaHint, isPwaHintDismissed } from './pwa-hint';
+
+function isHomeUrl(url: string): boolean {
+  const path = url.split('?')[0].split('#')[0];
+  return path === '/';
+}
 
 @Component({
   selector: 'app-pwa-status',
@@ -15,15 +22,28 @@ import { dismissPwaHint, isPwaHintDismissed } from './pwa-hint';
     } @else if (pwa.serverUnavailable()) {
       <div class="connection-notice" role="status">No se pudo conectar con el servidor. Para consultar datos actuales o guardar cambios, necesitás conexión.</div>
     }
-    @if (pwa.installAvailable() || showIosHint() || pwa.updateAvailable() || pwa.reloadRequired() || pwa.message()) {
-      <aside class="pwa-actions" aria-label="Instalación y actualizaciones de Gesfut">
-        @if (pwa.installAvailable()) { <button type="button" (click)="pwa.install()" [disabled]="pwa.installing()">Instalar Gesfut</button> }
-        @if (showIosHint()) { <p>Para instalar Gesfut en iPhone o iPad: abrí Compartir y elegí «Agregar a pantalla de inicio».</p> <button type="button" aria-label="Cerrar aviso" (click)="closeIosHint()">&times;</button> }
-        @if (pwa.updateAvailable() || pwa.reloadRequired()) {
-          <p>Hay una actualización. Guardá tus cambios antes de recargar.</p>
-          <button type="button" (click)="pwa.update()">Actualizar Gesfut</button>
-        }
-        @if (pwa.message()) { <p role="status">{{ pwa.message() }}</p> }
+    @if (showInstallToast()) {
+      <aside class="install-toast" aria-label="Instalar Gesfut">
+        <div class="install-toast-bar">
+          <p class="install-toast-title">Instalar app</p>
+          <button type="button" class="close-notice" aria-label="Cerrar aviso" (click)="pwa.dismissInstallNotice()">&times;</button>
+        </div>
+        <div class="install-toast-body">
+          @if (showInstallButton()) {
+            <p>Podés instalar Gesfut en este dispositivo.</p>
+            <button type="button" class="button-secondary install-button" (click)="pwa.install()" [disabled]="pwa.installing()">{{ pwa.installing() ? 'Instalando…' : 'Instalar' }}</button>
+          } @else if (showIosHelp()) {
+            <p>Para instalar Gesfut en iPhone o iPad: tocá Compartir y elegí «Agregar a pantalla de inicio».</p>
+          } @else {
+            <p role="status">{{ pwa.message() }}</p>
+          }
+        </div>
+      </aside>
+    }
+    @if (pwa.updateAvailable() || pwa.reloadRequired()) {
+      <aside class="pwa-actions" aria-label="Actualizaciones de Gesfut">
+        <p>Hay una actualización. Guardá tus cambios antes de recargar.</p>
+        <button type="button" (click)="pwa.update()">Actualizar Gesfut</button>
       </aside>
     }
   `,
@@ -31,14 +51,101 @@ import { dismissPwaHint, isPwaHintDismissed } from './pwa-hint';
     .connection-notice, .pwa-actions { padding: 12px 16px; font-size: 1.4rem; line-height: 1.5; }
     .connection-notice { background: var(--terciary-color); color: var(--font-color-dark); }
     .pwa-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; background: var(--bg-color); border-bottom: 1px solid var(--primary-color); }
-    p { max-width: 65ch; }
-    button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--primary-color); border-radius: 5px; background: var(--primary-color); color: var(--font-color-ligth); font: inherit; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: default; }
+    .pwa-actions p { max-width: 65ch; margin: 0; }
+    .pwa-actions button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--primary-color); border-radius: 5px; background: var(--primary-color); color: var(--font-color-ligth); font: inherit; cursor: pointer; }
+    .pwa-actions button:disabled { opacity: .6; cursor: default; }
+
+    /* Opción A: toast tipo tarjeta abajo a la derecha. Nunca franja full-width. */
+    .install-toast {
+      position: fixed;
+      right: 48px;
+      bottom: 88px;
+      z-index: 50;
+      box-sizing: border-box;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px oklch(.25 .03 154 / .12);
+    }
+    .install-toast-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 8px 0 16px;
+      background: var(--primary-color);
+      color: var(--font-color-ligth);
+    }
+    .install-toast-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .close-notice {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--font-color-ligth);
+      font: inherit;
+      font-size: 2.4rem;
+      line-height: 1;
+      cursor: pointer;
+      opacity: .85;
+    }
+    .close-notice:hover { opacity: 1; }
+    .install-toast-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px 16px;
+    }
+    .install-toast-body p {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.4rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .install-button { flex: 0 0 auto; min-height: 44px; padding: 0 14px; font-family: inherit; }
+    .install-button:disabled { opacity: .6; cursor: default; }
+    @media (max-width: 599px) {
+      .install-toast { left: 16px; right: 16px; bottom: 16px; width: auto; max-width: none; }
+    }
   `
 })
 export class PwaStatusComponent {
   readonly pwa = inject(PwaService);
-  protected readonly iosHintDismissed = signal(isPwaHintDismissed());
-  protected showIosHint(): boolean { return this.pwa.iosInstallHelp() && !this.iosHintDismissed(); }
-  protected closeIosHint(): void { dismissPwaHint(); this.iosHintDismissed.set(true); }
+  private readonly router = inject(Router);
+  protected readonly isHomeRoute = signal(false);
+
+  constructor() {
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed()
+    ).subscribe(event => this.isHomeRoute.set(isHomeUrl(event.urlAfterRedirects)));
+  }
+
+  protected showInstallButton(): boolean { return this.pwa.installAvailable() || this.pwa.installing(); }
+  protected showIosHelp(): boolean { return this.pwa.iosInstallHelp(); }
+  protected showInstallToast(): boolean {
+    if (this.pwa.standalone() || this.pwa.installNoticeDismissed() || !this.isHomeRoute()) return false;
+    return this.showInstallButton() || this.showIosHelp() || this.pwa.message() !== '';
+  }
 }

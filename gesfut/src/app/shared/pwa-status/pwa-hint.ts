@@ -1,4 +1,4 @@
-/** Aviso de instalacion en iPhone/iPad: se puede cerrar y se recuerda en localStorage. */
+/** Aviso de instalacion (iPhone/iPad y Chrome/Edge/Android): se puede cerrar y se recuerda en localStorage. */
 export const PWA_HINT_DISMISSED_KEY = 'gesfut.pwaHintDismissed';
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 const defaultStorage = (): StorageLike | null => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } };

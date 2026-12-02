@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { SwUpdate } from '@angular/service-worker';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent } from 'rxjs';
+import { dismissPwaHint, isPwaHintDismissed } from '../../shared/pwa-status/pwa-hint';
 
 interface InstallPrompt extends Event {
   prompt(): Promise<void>;
@@ -18,6 +19,9 @@ export class PwaService {
   readonly updateAvailable = signal(false);
   readonly reloadRequired = signal(false);
   readonly installing = signal(false);
+  readonly standalone = signal(false);
+  /** El toast A se cierra una vez y se recuerda en el dispositivo. No oculta el ítem B del menú. */
+  readonly installNoticeDismissed = signal(isPwaHintDismissed());
   readonly workerEnabled = signal(false);
   readonly workerReady = signal(false);
   readonly message = signal('');
@@ -34,6 +38,7 @@ export class PwaService {
     this.online.set(navigator.onLine);
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    this.standalone.set(standalone);
     this.iosInstallHelp.set(ios && !standalone && window.isSecureContext);
     fromEvent(window, 'online').pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.online.set(true));
     fromEvent(window, 'offline').pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.online.set(false));
@@ -46,6 +51,9 @@ export class PwaService {
       this.promptEvent = null;
       this.installAvailable.set(false);
       this.iosInstallHelp.set(false);
+      this.standalone.set(true);
+      dismissPwaHint();
+      this.installNoticeDismissed.set(true);
       this.message.set('Gesfut se instaló correctamente.');
     });
     if (this.updates.isEnabled) {
@@ -59,12 +67,19 @@ export class PwaService {
     }
   }
 
+  /**
+   * Si la app se puede instalar o es iOS no instalado. No mira `gesfut.pwaHintDismissed`:
+   * cerrar el toast A no debe ocultar el ítem B del menú.
+   */
+  canOfferInstall(): boolean {
+    return !this.standalone() && (this.installAvailable() || this.installing() || this.iosInstallHelp());
+  }
+
   async install(): Promise<void> {
     if (!this.promptEvent || this.installing()) return;
     const event = this.promptEvent;
     this.promptEvent = null;
     this.installing.set(true);
-    this.installAvailable.set(false);
     try {
       await event.prompt();
       const choice = await event.userChoice;
@@ -72,8 +87,16 @@ export class PwaService {
     } catch {
       this.message.set('No se pudo abrir la instalación. Probá desde el menú del navegador.');
     } finally {
+      this.installAvailable.set(false);
       this.installing.set(false);
     }
+  }
+
+  /** Cerrar el toast A no instala ni bloquea instalar luego desde el menú del navegador o el ítem B. */
+  dismissInstallNotice(): void {
+    dismissPwaHint();
+    this.installNoticeDismissed.set(true);
+    this.message.set('');
   }
 
   update(): void {
