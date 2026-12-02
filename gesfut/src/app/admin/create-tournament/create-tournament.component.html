@@ -1,11 +1,25 @@
 <button class="back-button position admin-loose-back" (click)="changeComponent('dashboard')">Volver</button>
 
+<app-setup-scoreband>
+  <div class="band-copy">
+    <p class="band-kicker">Torneo nuevo</p>
+    <h2 class="band-title">Elegí un nombre que los equipos puedan reconocer.</h2>
+  </div>
+  <div class="band-steps" role="img" aria-label="Paso 1 de 4: torneo. Siguen equipos, calendario y compartir.">
+    <p class="band-step-count">Paso <b>1</b> de 4</p>
+    <div class="band-bar" aria-hidden="true"><i class="next"></i><i></i><i></i><i></i></div>
+    <div class="band-legend" aria-hidden="true"><span>Torneo</span><span>Equipos</span><span>Calendario</span><span>Compartir</span></div>
+  </div>
+</app-setup-scoreband>
+
 <div class="center">
 
   <section class="form-section">
-    <h2 class="title">Crear torneo</h2>
-    <p>Elegí un nombre que los equipos puedan reconocer.</p>
-    <ul>
+    <div class="board-bar d-only"><span>Datos del torneo</span></div>
+    <div class="form-body">
+    <h2 class="title m-only">Crear torneo</h2>
+    <p class="m-only">Elegí un nombre que los equipos puedan reconocer.</p>
+    <ul class="m-only">
       <li>El nombre del torneo es obligatorio</li>
       <li>Debe tener entre 3 y 50 caracteres</li>
       <li>Solo puede contener letras, números y espacios</li>
@@ -13,9 +27,12 @@
 
     <form [formGroup]="createTournamentForm" (ngSubmit)="onSubmit()">
 
+      <div class="name-field">
+      <label class="field-label d-only" for="tournament-name">Nombre del torneo</label>
       <div class="form-group input-icon">
-        <input aria-label="Ingrese nombre del torneo" formControlName="name" type="text" placeholder="Ingrese nombre del torneo" />
-        <i class="fa-solid fa-trophy"></i>
+        <input id="tournament-name" aria-label="Ingrese nombre del torneo" formControlName="name" type="text" [placeholder]="placeholder" autocomplete="off" />
+        <i class="fa-solid fa-trophy m-only"></i>
+        <svg class="field-icon d-only" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M16 6h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 6H5.5a2.5 2.5 0 0 0 0 5H8"/><path d="M12 13v3"/><path d="M9 20h6"/><path d="M10 17h4"/></svg>
       </div>
 
       @if ((createTournamentForm.get('name')?.touched || createTournamentForm.get('name')?.dirty) && createTournamentForm.get('name')?.hasError('required')) {
@@ -40,6 +57,25 @@
       @if (createTournamentForm.get('name')?.valid) {
       <div class="oculto"></div>
       }
+      </div>
+
+      <ul class="rules d-only" aria-label="Requisitos del nombre">
+        @for (rule of rules; track rule.id) {
+          <li [class.ok]="rule.ok"><i aria-hidden="true"></i><span>{{ rule.text }}</span><span class="sr-only">{{ rule.ok ? ' (cumple)' : ' (pendiente)' }}</span></li>
+        }
+      </ul>
+
+      <div class="preview d-only">
+        <p class="preview-label">Así aparece en Mis torneos</p>
+        <div class="preview-row">
+          <span class="mono" [class.ghost]="!previewName">{{ previewInitials || '?' }}</span>
+          <div class="preview-copy">
+            <p class="preview-name" [class.ghost]="!previewName">{{ previewName || 'Nombre del torneo' }}</p>
+            <p class="preview-line">Falta generar el calendario.</p>
+          </div>
+          <span class="chip chip-armado">En armado</span>
+        </div>
+      </div>
 
       @if(isloding){
         <app-spinner></app-spinner>
@@ -49,5 +85,16 @@
         </section>
       }
     </form>
+    </div>
   </section>
+
+  <aside class="board next-board d-only" aria-label="Cómo sigue">
+    <div class="board-bar"><span>Cómo sigue</span><span class="sub">después de crearlo</span></div>
+    <ol class="next-steps">
+      <li><span class="n" aria-hidden="true">2</span><div><h3>Cargá al menos 2 equipos</h3><p>Van a este torneo. Podés crearlos uno por uno o importarlos desde un Excel.</p></div></li>
+      <li><span class="n" aria-hidden="true">3</span><div><h3>Generá el calendario</h3><p>Elegí los equipos y se arman las fechas.</p></div></li>
+      <li><span class="n" aria-hidden="true">4</span><div><h3>Compartí el torneo</h3><p>Mandales el link a los equipos para que vean el fixture, la tabla y los resultados.</p></div></li>
+    </ol>
+    <p class="next-foot">El link público de tu torneo se arma con su código, por ejemplo <b>gesfut.site/LB01</b>.</p>
+  </aside>
 </div>

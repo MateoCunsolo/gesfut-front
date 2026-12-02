@@ -238,6 +238,7 @@ export class AdminTopbarComponent {
 
   protected readonly title = computed(() => {
     const p = this.s.path();
+    if (this.s.tournamentCode() && this.s.tournamentSection() === 'initialize') return 'Preparar calendario';
     if (this.s.tournamentCode()) return this.s.tournamentName() || 'Torneo';
     if (p === '/admin/faq') return 'Ayuda';
     if (p === '/admin/change-password') return 'Cambiar contraseña';

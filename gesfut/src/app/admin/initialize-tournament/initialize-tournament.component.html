@@ -3,42 +3,64 @@
 }
 <section class="setup" [class.blur]="showPicker">
   <button type="button" class="back-button admin-loose-back" (click)="changeComponent('dashboard')">Volver</button>
-  <header class="page-heading"><h2>Preparar calendario</h2><p>Elegí al menos 2 equipos. Podés definir los horarios ahora o después.</p></header>
+  <app-setup-scoreband>
+    <div class="band-copy">
+      <p class="band-kicker">Torneo · Preparar calendario</p>
+      <h2 class="band-title upper">{{ name || 'Torneo' }}</h2>
+      <p class="band-meta"><span>Código</span><span class="band-code">{{ code }}</span><span class="chip chip-onband">En armado</span></p>
+    </div>
+    <p class="band-help">Elegí al menos 2 equipos. Podés definir los horarios ahora o después.</p>
+  </app-setup-scoreband>
+  <header class="page-heading m-only"><h2>Preparar calendario</h2><p>Elegí al menos 2 equipos. Podés definir los horarios ahora o después.</p></header>
   <div class="setup-columns">
     <section aria-labelledby="available-heading">
       <div class="section-heading"><h3 id="available-heading">Equipos disponibles</h3><span>{{teams.length}}</span></div>
       <label for="setup-search">Buscar equipo</label>
-      <div class="search-row"><input id="setup-search" type="search" [(ngModel)]="searchTerm" (ngModelChange)="filterTeams()" placeholder="Nombre del equipo"><button type="button" class="back-button" [disabled]="!searchTerm" (click)="resetFilters()">Limpiar</button></div>
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-ico d-only" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="setup-search" type="search" [(ngModel)]="searchTerm" (ngModelChange)="filterTeams()" placeholder="Nombre del equipo">
+        </div>
+        <button type="button" class="back-button clear-search" [class.is-empty]="!searchTerm" [disabled]="!searchTerm" (click)="resetFilters()">Limpiar</button>
+      </div>
       <button type="button" class="text-action" [disabled]="teams.length===0" (click)="addAllTeams()">{{searchTerm ? 'Agregar resultados de búsqueda' : 'Agregar todos los disponibles'}}</button>
             <ul class="team-list">
       @if(teamsLoading){<li class="empty-copy" role="status">Cargando equipos...</li>}
-      @else {@for(item of teams;track item.id){<li><span>{{item.name}}</span><button type="button" class="text-action" [attr.aria-label]="'Agregar ' + item.name" (click)="addTeam(item)">Agregar</button></li>}
+      @else {@for(item of teams;track item.id){<li><span class="initials d-only" aria-hidden="true">{{initialsOf(item.name)}}</span><span class="pname">{{item.name}}</span><button type="button" class="text-action" [attr.aria-label]="'Agregar ' + item.name" (click)="addTeam(item)">Agregar</button></li>}
       @empty{<li class="empty-copy">{{searchTerm ? 'No hay equipos con ese nombre.' : (teamsTournament.length===0 ? 'Todavía no tenés equipos. Creá al menos 2 con “Crear equipo nuevo”.' : 'Ya agregaste todos tus equipos.')}}</li>}}
       </ul>
-      <button type="button" class="back-button create-new-team" (click)="addNewTeamToTournament()">Crear equipo nuevo</button>
+      <div class="pfoot">
+        <button type="button" class="back-button create-new-team" (click)="addNewTeamToTournament()"><svg class="plus d-only" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Crear equipo nuevo</button>
+      </div>
     </section>
     <section aria-labelledby="selected-heading">
       <div class="section-heading"><h3 id="selected-heading">Equipos seleccionados</h3><span>{{teamsTournament.length}}</span></div>
       <button type="button" class="text-action" [disabled]="teamsTournament.length===0" (click)="deleteAllTeams()">Quitar todos</button>
       <ul class="team-list">
-      @for(item of teamsTournament;track item.id){<li><span>{{item.name}}</span><button type="button" class="text-action" [attr.aria-label]="'Quitar ' + item.name" (click)="deleteTeam(item)">Quitar</button></li>}
+      @for(item of teamsTournament;track item.id){<li><span class="initials d-only" aria-hidden="true">{{initialsOf(item.name)}}</span><span class="pname">{{item.name}}</span><button type="button" class="text-action" [attr.aria-label]="'Quitar ' + item.name" (click)="deleteTeam(item)">Quitar</button></li>}
       @empty{<li class="empty-copy">Agregá equipos desde la lista de disponibles.</li>}
       </ul>
     </section>
   </div>
   <section class="schedule" aria-labelledby="schedule-heading">
-    <h3 id="schedule-heading">Programación <span>Opcional</span></h3>
+    <div class="schedule-copy">
+      <h3 id="schedule-heading">Programación <span>Opcional</span></h3>
+      @if(date){
+        <p>Inicio: {{splitDate(date).dateWithStrings}} a las {{splitDate(date).hours}}</p>
+        <p>{{minutes}} minutos por partido · {{days}} días entre fechas</p>
+      }@else{
+        <p class="m-only">El calendario se generará sin horarios. Podés asignarlos desde Partidos.</p>
+        <p class="d-only">El calendario se generará sin horarios. Podés asignarlos desde Fixture.</p>
+      }
+    </div>
     @if(date){
-      <p>Inicio: {{splitDate(date).dateWithStrings}} a las {{splitDate(date).hours}}</p>
-      <p>{{minutes}} minutos por partido · {{days}} días entre fechas</p>
       <div class="schedule-actions"><button type="button" class="back-button" (click)="showFormTimePicker()">Editar programación</button><button type="button" class="text-action" (click)="cancelDate()">Quitar programación</button></div>
     }@else{
-      <p>El calendario se generará sin horarios. Podés asignarlos desde Partidos.</p>
-      <button type="button" class="back-button" (click)="showFormTimePicker()">Definir fecha y horarios</button>
+      <button type="button" class="back-button schedule-cta" (click)="showFormTimePicker()"><svg class="clock d-only" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Definir fecha y horarios</button>
     }
   </section>
   <footer class="setup-summary">
-    <div role="status"><strong>{{teamsTournament.length}} {{teamsTournament.length===1 ? 'equipo seleccionado' : 'equipos seleccionados'}}</strong><span id="setup-requirement">{{requirementText()}}</span></div>
+    <div role="status"><strong>{{teamsTournament.length}} {{teamsTournament.length===1 ? 'equipo seleccionado' : 'equipos seleccionados'}}</strong><span id="setup-requirement" [class.sr-only-desktop]="teamsTournament.length>=2">{{requirementText()}}</span>@if(teamsTournament.length>=2){<span class="plan d-only" aria-hidden="true">{{planText()}}</span>}</div>
     <button type="button" class="base-button" [disabled]="teamsTournament.length<2" aria-describedby="setup-requirement" (click)="initTournament()">Revisar y generar</button>
   </footer>
 </section>

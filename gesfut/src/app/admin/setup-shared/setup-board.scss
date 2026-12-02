@@ -1,0 +1,7 @@
+/* Utilidades de Crear torneo y Preparar calendario: lo .d-only se ve solo desde 1024 px y lo .m-only solo debajo. */
+@media (max-width: 1023.98px) { .d-only { display: none !important; } }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (min-width: 1024px) {
+  .d-only { display: revert; }
+  .m-only { display: none !important; }
+}

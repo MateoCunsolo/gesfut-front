@@ -1,0 +1,61 @@
+
+/* ===== Desktop (>= 1024 px): tablero de Crear torneo. Mobile queda como arriba. ===== */
+@media (min-width: 1024px) {
+  :host { display: block; }
+  .center { display: grid; grid-template-columns: minmax(0, 1fr) 28rem; gap: 24px; align-items: stretch; justify-content: stretch; padding: 24px 0 0; }
+
+  .band-copy { min-width: 0; }
+  .band-steps { flex: 0 0 auto; width: 28rem; }
+  .band-step-count { margin: 0 0 10px; font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: var(--surface); }
+  .band-step-count b { color: var(--terciary-color); font-weight: 800; }
+  .band-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; height: 10px; }
+  .band-bar i { border-radius: 999px; background: color-mix(in srgb, var(--font-color-ligth) 20%, transparent); }
+  .band-bar i.next { background: transparent; box-shadow: inset 0 0 0 2px var(--terciary-color); }
+  .band-legend { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--font-color-ligth) 78%, transparent); }
+
+  .form-section { display: flex; flex-direction: column; max-width: none; width: auto; padding: 0; overflow: hidden; border-radius: 14px; box-shadow: 0 6px 24px oklch(.25 .025 154 / .10); }
+  .form-body { flex: 1; display: flex; flex-direction: column; padding: 28px; }
+  .form-section form { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+
+  .name-field { display: flex; flex-direction: column; gap: 6px; }
+  .field-label { font-size: 1.4rem; font-weight: 600; color: var(--ink); }
+  .name-field .form-group.input-icon { position: relative; }
+  .form-section .name-field .input-icon input:not([type=checkbox]):not([type=radio]):not([type=color]) { height: 60px; min-height: 60px; padding: 0 18px 0 52px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 1.7rem; }
+  .form-section .name-field .input-icon input:not([type=checkbox]):not([type=radio]):not([type=color]):focus { border-color: var(--primary-color); outline: 2px solid color-mix(in srgb, var(--primary-color) 22%, transparent); outline-offset: 0; }
+  .field-icon { position: absolute; left: 18px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); color: var(--primary-color); pointer-events: none; }
+  .form-section small { margin-top: 0; }
+
+  .form-section .rules { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 16px 18px; list-style: none; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-color); font-size: 1.5rem; line-height: 1.4; color: var(--ink); }
+  .rules li { display: flex; align-items: center; gap: 12px; }
+  .rules li i { position: relative; flex: 0 0 18px; width: 18px; height: 18px; border: 1.5px solid color-mix(in srgb, var(--muted) 45%, var(--surface)); border-radius: 50%; background: var(--surface); }
+  .rules li.ok i { border-color: var(--primary-color); background: var(--primary-color); }
+  .rules li.ok i::after { content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px; border: solid var(--surface); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+  .preview { display: flex; flex-direction: column; gap: 8px; }
+  .form-section .preview-label { margin: 0; font-size: 1.4rem; font-weight: 600; color: var(--ink); }
+  .preview-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; border: 1.5px dashed color-mix(in srgb, var(--muted) 45%, var(--surface)); border-radius: 10px; background: var(--surface); }
+  .mono { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--primary-color) 16%, transparent); color: var(--primary-color); font-family: var(--font-display); font-weight: 800; font-size: 1.8rem; letter-spacing: .02em; }
+  .mono.ghost { background: color-mix(in srgb, var(--primary-color) 8%, transparent); color: var(--muted); }
+  .preview-copy { min-width: 0; }
+  .form-section .preview-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; line-height: 1.05; letter-spacing: .01em; text-transform: uppercase; color: var(--ink); }
+  .form-section .preview-name.ghost { color: var(--muted); }
+  .form-section .preview-line { margin: 2px 0 0; font-size: 1.4rem; color: var(--muted); }
+
+  .buttons { margin-top: auto; padding-top: 4px; }
+  .btn-create { min-height: 56px; border-radius: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.8rem; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 4px 12px oklch(.25 .025 154 / .18); transition: background .12s ease-out, transform .12s ease-out; }
+  .btn-create:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn-create:disabled { opacity: .4; box-shadow: none; cursor: not-allowed; }
+  .btn-create:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 3px; }
+
+}
+
+@media (min-width: 1280px) {
+  .center { grid-template-columns: minmax(0, 1fr) 40rem; }
+  .band-steps { width: 34rem; }
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .preview-row { grid-template-columns: 44px minmax(0, 1fr); }
+  .preview-row .chip { grid-column: 2; justify-self: start; }
+  .form-section .preview-name { font-size: 2rem; }
+}
