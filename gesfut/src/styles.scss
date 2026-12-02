@@ -437,3 +437,8 @@ app-root .title {margin-bottom:12px;}
   app-root:has(.pub-shell) app-header, app-root:has(.pub-shell) app-footer,
   app-root:has(.nf-shell) app-header, app-root:has(.nf-shell) app-footer { display: none !important; }
 }
+
+/* Tanda 4: la vista legal de desktop trae su propia cabecera y pie. */
+@media (min-width: 1024px) {
+  app-root:has(.legal-desk) app-header, app-root:has(.legal-desk) app-footer { display: none !important; }
+}

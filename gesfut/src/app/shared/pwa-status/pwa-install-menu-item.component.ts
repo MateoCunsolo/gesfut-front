@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, Input, inject, signal } from '@angular/core';
 import { PwaService } from '../../core/services/pwa.service';
 
 /**
@@ -13,7 +13,7 @@ import { PwaService } from '../../core/services/pwa.service';
   standalone: true,
   template: `
     @if (pwa.canOfferInstall()) {
-      <button type="button" class="pwa-install-item" (click)="onInstall($event)" [disabled]="pwa.installing()" [attr.aria-expanded]="iosHelpOpen() || null" [attr.aria-haspopup]="pwa.iosInstallHelp() && !pwa.installAvailable() ? 'dialog' : null">
+      <button type="button" class="pwa-install-item" [attr.role]="menuItem ? 'menuitem' : null" (click)="onInstall($event)" [disabled]="pwa.installing()" [attr.aria-expanded]="iosHelpOpen() || null" [attr.aria-haspopup]="pwa.iosInstallHelp() && !pwa.installAvailable() ? 'dialog' : null">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M5 21h14"/></svg>
         <span>{{ pwa.installing() ? 'Instalando…' : 'Instalar app' }}</span>
       </button>
@@ -35,17 +35,19 @@ import { PwaService } from '../../core/services/pwa.service';
       align-items: center;
       gap: 10px;
       width: 100%;
-      min-height: 48px;
-      padding: 10px 12px;
+      min-height: var(--menu-item-h, 48px);
+      padding: var(--menu-item-pad, 10px 12px);
       border: 0;
-      border-radius: 8px;
+      border-radius: var(--menu-item-radius, 8px);
       background: transparent;
       color: var(--ink);
-      font-size: 1.4rem;
+      font-size: var(--menu-item-fs, 1.4rem);
+      font-weight: var(--menu-item-fw, inherit);
       text-align: left;
       cursor: pointer;
     }
     .pwa-install-item:hover { background: var(--primary-soft); }
+    .pwa-install-item:focus-visible { background: var(--menu-item-focus-bg, transparent); }
     .pwa-install-item:disabled { opacity: .6; cursor: default; }
     .pwa-install-item svg { flex: 0 0 20px; color: var(--primary-color); }
     .pwa-ios-help {
@@ -94,6 +96,8 @@ import { PwaService } from '../../core/services/pwa.service';
   `
 })
 export class PwaInstallMenuItemComponent {
+  /** true cuando el menu padre es role="menu" (topbar de desktop): el boton pasa a ser un menuitem. */
+  @Input() menuItem = false;
   readonly pwa = inject(PwaService);
   protected readonly iosHelpOpen = signal(false);
 

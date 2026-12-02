@@ -1,19 +1,58 @@
 <section class="faq-page">
   <button type="button" class="crumb admin-loose-back" (click)="toAdminDashboard()"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al panel central</button>
+  <header class="sd-band">
+    <app-pitch-lines />
+    <div>
+      <p class="sd-kicker">Centro de ayuda</p>
+      <h1 class="sd-band-title">¿En qué te podemos ayudar?</h1>
+    </div>
+    <label class="faq-search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" placeholder="Buscá una pregunta…" aria-label="Buscar en la ayuda" autocomplete="off" [value]="query" (input)="onSearch($any($event.target).value)">
+    </label>
+  </header>
   <header class="faq-head">
     <h1 class="title">Preguntas frecuentes</h1>
     <p class="lead">Respuestas cortas sobre torneos, partidos, premios y cómo compartir.</p>
   </header>
-  <div class="faq-list">
-    @for (faq of faqs; track faq.question; let i = $index) {
-      <div class="faq-item" [class.open]="faq.open">
-        <h2 class="faq-h">
-          <button type="button" class="faq-question" [attr.aria-expanded]="!!faq.open" [attr.aria-controls]="'faq-answer-' + i" (click)="toggleFaq(faq)">
-            <span>{{ faq.question }}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-          </button>
-        </h2>
-        @if (faq.open) { <p class="faq-answer" [id]="'faq-answer-' + i">{{ faq.answer }}</p> }
+  <div class="faq-cols">
+    <div class="faq-board">
+      <div class="sd-bar"><span>Preguntas frecuentes</span><span class="sub">Respuestas cortas sobre torneos, partidos y cómo compartir</span></div>
+      <div class="faq-list">
+        @for (faq of visible; track faq.id) {
+          <div class="faq-item" [class.open]="faq.open" [id]="faq.id">
+            <h2 class="faq-h">
+              <button type="button" class="faq-question" [attr.aria-expanded]="!!faq.open" [attr.aria-controls]="faq.id + '-answer'" (click)="toggleFaq(faq)">
+                <span>{{ faq.question }}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </h2>
+            @if (faq.open) {
+              <p class="faq-answer" [id]="faq.id + '-answer'">@for (seg of segments(faq.answer); track $index) {@if (seg.b) {<b>{{ seg.t }}</b>} @else {<ng-container>{{ seg.t }}</ng-container>}}</p>
+            }
+          </div>
+        } @empty {
+          <p class="faq-empty" role="status">No encontramos preguntas con «{{ query }}». Probá con otra palabra o escribinos.</p>
+        }
       </div>
-    }
+      <p class="faq-foot">¿No encontrás lo que buscás? Escribinos a <a href="mailto:contacto@gesfut.site">contacto&#64;gesfut.site</a> · Equipo Gesfut</p>
+    </div>
+    <div class="faq-side">
+      <section class="sd-board faq-guide" aria-labelledby="faq-guide-title">
+        <div class="sd-bar"><span id="faq-guide-title">Guía rápida</span><span class="sub">4 pasos</span></div>
+        <div class="guide-step"><span class="n" aria-hidden="true">1</span><div><h3>Creá el torneo</h3><p>Solo necesitás un nombre.</p></div></div>
+        <div class="guide-step"><span class="n" aria-hidden="true">2</span><div><h3>Cargá los equipos</h3><p>Al menos 2, de a uno o desde un Excel.</p></div></div>
+        <div class="guide-step"><span class="n" aria-hidden="true">3</span><div><h3>Generá el calendario</h3><p>Se arman las fechas en todos contra todos.</p></div></div>
+        <div class="guide-step"><span class="n" aria-hidden="true">4</span><div><h3>Compartí el link</h3><p>Por ejemplo <b>gesfut.site/LB01</b>.</p></div></div>
+      </section>
+      <section class="sd-board" aria-labelledby="faq-shortcuts-title">
+        <div class="sd-bar"><span id="faq-shortcuts-title">Atajos útiles</span></div>
+        <nav class="shortcuts" aria-label="Atajos útiles">
+          <a routerLink="/terminos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h8l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v5h5"/></svg> Términos y Condiciones <span class="go" aria-hidden="true">→</span></a>
+          <a routerLink="/privacidad"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V7l8-4z"/></svg> Política de Privacidad <span class="go" aria-hidden="true">→</span></a>
+          <a routerLink="/admin/change-password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="M11 13l9-9"/><path d="M17 4h3v3"/></svg> Cambiar contraseña <span class="go" aria-hidden="true">→</span></a>
+          <button type="button" (click)="openShare()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4"/><path d="M15.4 6.5l-6.8 4"/></svg> Cómo compartir un torneo <span class="go" aria-hidden="true">→</span></button>
+        </nav>
+      </section>
+    </div>
   </div>
 </section>
