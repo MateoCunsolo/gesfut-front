@@ -1,4 +1,5 @@
 import { MatchResponse, ParticipantResponse, TournamentResponseFull } from '../../core/models/tournamentResponse';
+import { formatArtWallClock } from '../../core/utils/can-load-result';
 import { TournamentResponseShort } from '../../core/models/tournamentResponseShort';
 
 export interface TournamentChip {
@@ -58,4 +59,37 @@ export function nextOpenMatch(full: TournamentResponseFull | null | undefined): 
 /** Respeta el orden que trae el back; si no hay participantes, lista vacía (sin filas inventadas). */
 export function standingsFromFull(full: TournamentResponseFull | null | undefined): ParticipantResponse[] {
   return (full?.participants ?? []).filter(p => (p.name ?? '').toUpperCase() !== 'FREE');
+}
+
+/** Fecha y hora del partido: admite ISO y el texto «25 de dic 2026 | 18:00». */
+export function formatMatchWhen(value: string | null | undefined): string {
+  if (!value) return '';
+  const wall = formatArtWallClock(value);
+  return wall ? wall.date + ', ' + wall.time : '';
+}
+
+/** «Fecha 2 · 25/12/2026, 18:00», sin pegar el número de fecha al día. */
+export function nextMatchMeta(match: { numberOfMatchDay?: number | null; dateTime?: string | null }): string {
+  const day = match.numberOfMatchDay;
+  const fecha = day ? 'Fecha ' + day : '';
+  const when = formatMatchWhen(match.dateTime);
+  if (fecha && when) return fecha + ' · ' + when;
+  return fecha || when;
+}
+
+/** Hay al menos un partido real (no fecha libre) en el fixture. */
+export function hasNonByeMatches(full: TournamentResponseFull | null | undefined): boolean {
+  if (!full) return false;
+  for (const day of full.matchDays ?? []) {
+    for (const match of day.matches ?? []) {
+      if (!match.isBye) return true;
+    }
+  }
+  return false;
+}
+
+/** Texto del vacío de «Próximo partido» cuando no hay un encuentro abierto. */
+export function nextMatchEmptyMessage(full: TournamentResponseFull | null | undefined): string {
+  if (hasNonByeMatches(full) && !nextOpenMatch(full)) return 'No quedan partidos pendientes';
+  return 'Todavía no hay fixture';
 }

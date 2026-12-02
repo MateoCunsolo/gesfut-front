@@ -8,6 +8,7 @@ import { SessionService } from '../../core/services/manager/session.service';
 import { AlertService } from '../../core/services/alert.service';
 import { TeamResponse } from '../../core/models/teamResponse';
 import { shareTournament } from '../../core/utils/share-tournament';
+import { PwaInstallMenuItemComponent } from '../pwa-status/pwa-install-menu-item.component';
 
 /**
  * D1 (desktop): cascaron del admin a partir de 1024 px. Sidebar fija + barra de trabajo.
@@ -195,6 +196,7 @@ export class AdminSidebarComponent {
 @Component({
   selector: 'app-admin-topbar',
   standalone: true,
+  imports: [PwaInstallMenuItemComponent],
   template: `
     <div class="topbar">
       <span class="topbar-title">{{ title() }}</span>
@@ -205,6 +207,7 @@ export class AdminSidebarComponent {
         @if (open()) {
           <div class="account-menu" id="admin-account-menu" role="menu">
             <button type="button" role="menuitem" (click)="changePassword()">Cambiar contraseña</button>
+            <app-pwa-install-menu-item />
             <button type="button" role="menuitem" (click)="logout()">Cerrar sesión</button>
           </div>
         }

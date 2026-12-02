@@ -27,18 +27,22 @@
           </div>
         }
       </article>
-    } @else {
+    } @else if (guideKnown()) {
       <article class="board panel-next">
         <div class="board-bar"><span>Próximo partido</span></div>
         @if (nextMatch(); as m) {
           <div class="match-body">
-            <p class="match-meta">@if (m.numberOfMatchDay) {Fecha {{ m.numberOfMatchDay }}} @if (m.dateTime) {<span>{{ formatWhen(m.dateTime) }}</span>}</p>
+            <p class="match-meta">{{ matchMeta(m) }}</p>
             <p class="match-teams"><strong>{{ m.homeTeam }}</strong> <span aria-hidden="true">vs</span> <strong>{{ m.awayTeam }}</strong></p>
           </div>
         } @else {
           <div class="empty">
-            <h3>Todavía no hay fixture</h3>
-            <p>Cuando lo generes, acá va a aparecer el próximo partido.</p>
+            @if (allMatchesFinished()) {
+              <h3>No quedan partidos pendientes</h3>
+            } @else {
+              <h3>Todavía no hay fixture</h3>
+              <p>Cuando lo generes, acá va a aparecer el próximo partido.</p>
+            }
           </div>
         }
       </article>

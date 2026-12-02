@@ -11,7 +11,7 @@ import { catchError } from 'rxjs/operators';
 import { MatchResponse, ParticipantResponse } from '../../core/models/tournamentResponse';
 import { TournamentResponseShort } from '../../core/models/tournamentResponseShort';
 import { countRealTeams } from '../onboarding-guide/onboarding-steps';
-import { equiposCardLine, featuredTournament, nextOpenMatch, standingsFromFull, tournamentChip, tournamentsCardLine } from './panel-insights';
+import { equiposCardLine, featuredTournament, hasNonByeMatches, nextMatchMeta, nextOpenMatch, standingsFromFull, tournamentChip, tournamentsCardLine } from './panel-insights';
 
 @Component({
     selector: 'app-dashboard',
@@ -37,6 +37,7 @@ export class DashboardComponent {
   readonly tournaments = signal<TournamentResponseShort[]>([]);
   readonly featured = signal<TournamentResponseShort | null>(null);
   readonly nextMatch = signal<MatchResponse | null>(null);
+  readonly allMatchesFinished = signal(false);
   readonly standings = signal<ParticipantResponse[]>([]);
   readonly tournamentsLine = computed(() => tournamentsCardLine(this.featured(), this.tournaments().length));
   readonly equiposLine = computed(() => equiposCardLine(this.teamCount()));
@@ -63,11 +64,8 @@ export class DashboardComponent {
     return tournamentChip(t);
   }
 
-  formatWhen(value: string): string {
-    if (!value) return '';
-    const d = new Date(value);
-    if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+  matchMeta(match: MatchResponse): string {
+    return nextMatchMeta(match);
   }
 
   isMyTournament(code: string) {
@@ -132,6 +130,7 @@ export class DashboardComponent {
       if (featured?.haveParticipants) this.loadInsights(featured.code);
       else {
         this.nextMatch.set(null);
+        this.allMatchesFinished.set(false);
         this.standings.set([]);
       }
     });
@@ -142,14 +141,18 @@ export class DashboardComponent {
       next: (full) => {
         if (!full) {
           this.nextMatch.set(null);
+          this.allMatchesFinished.set(false);
           this.standings.set([]);
           return;
         }
-        this.nextMatch.set(nextOpenMatch(full));
+        const next = nextOpenMatch(full);
+        this.nextMatch.set(next);
+        this.allMatchesFinished.set(!next && hasNonByeMatches(full));
         this.standings.set(standingsFromFull(full));
       },
       error: () => {
         this.nextMatch.set(null);
+        this.allMatchesFinished.set(false);
         this.standings.set([]);
       }
     });
