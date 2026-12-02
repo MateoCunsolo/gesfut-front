@@ -1,10 +1,11 @@
 /* Torneo público (desktop >= 1024). Sin encapsulación; el cascarón global (cabecera y pie de la app) se oculta desde styles.scss con :has. */
 .pub-shell { display: flex; flex-direction: column; min-height: 100dvh; background: var(--bg-color); }
 .pub-shell .pub-wrap { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
-.pub-shell .pub-top { position: relative; overflow: hidden; background: var(--primary-color); color: var(--font-color-ligth); }
+.pub-shell .pub-top { position: relative; z-index: 2; background: var(--primary-color); color: var(--font-color-ligth); }
+.pub-shell .pitch-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .pub-shell .pitch { position: absolute; top: -30px; right: calc(50% - 760px); width: 900px; height: 360px; opacity: .09; color: var(--font-color-ligth); pointer-events: none; }
-.pub-shell .pub-top > :not(.pitch) { position: relative; z-index: 1; }
-.pub-shell .pub-hero { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: center; gap: 48px; padding: 12px 0 28px; border-top: 1px solid color-mix(in srgb, var(--font-color-ligth) 14%, transparent); }
+.pub-shell .pub-head { position: relative; z-index: 2; }
+.pub-shell .pub-hero { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: center; gap: 48px; padding: 12px 0 28px; border-top: 1px solid color-mix(in srgb, var(--font-color-ligth) 14%, transparent); }
 .pub-shell .pub-hero:not(:has(.hero-prog)) { grid-template-columns: minmax(0, 1fr); }
 .pub-shell .hero-id, .pub-shell .hero-prog { min-width: 0; }
 .pub-shell .sb-kicker { margin: 0 0 4px; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--font-color-ligth) 72%, transparent); }
