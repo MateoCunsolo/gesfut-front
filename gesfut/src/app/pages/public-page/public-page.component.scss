@@ -1,2 +1,4 @@
 :host {display:block; width:min(100%,1120px); margin-inline:auto; padding:0 16px 24px; min-width:0;} @media(min-width:768px){:host{padding-inline:24px;}}
 .connection-error {display:grid;gap:16px;padding:32px 16px;text-align:center;font-size:1.6rem;}
+/* Desktop: el torneo publico ocupa todo el ancho (cabecera a sangre); el contenido se centra solo. */
+:host(.pub-desktop) {width:100%; max-width:none; padding:0;}

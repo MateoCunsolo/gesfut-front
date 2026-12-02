@@ -1,0 +1,24 @@
+<div class="nf-shell">
+  <div class="nf-top">
+    <svg class="pitch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 680" fill="none" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice"><g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="24" y="24" width="1002" height="632"/><line x1="525" y1="24" x2="525" y2="656"/><circle cx="525" cy="340" r="91.5"/><circle cx="525" cy="340" r="4" fill="currentColor" stroke="none"/><path d="M24 138.4h165v403.2H24"/><path d="M24 248.4h55v183.2H24"/><path d="M1026 138.4H861v403.2h165"/><path d="M1026 248.4H971v183.2h55"/><circle cx="134" cy="340" r="4" fill="currentColor" stroke="none"/><circle cx="916" cy="340" r="4" fill="currentColor" stroke="none"/><path d="M189 273.2 A91.5 91.5 0 0 1 189 406.8"/><path d="M861 273.2 A91.5 91.5 0 0 0 861 406.8"/><path d="M24 44 A20 20 0 0 0 44 24"/><path d="M1006 24 A20 20 0 0 0 1026 44"/><path d="M1026 636 A20 20 0 0 0 1006 656"/><path d="M44 656 A20 20 0 0 0 24 636"/></g></svg>
+    <div class="nf-wrap"><app-public-header /></div>
+  </div>
+  <div class="nf-stage">
+    <svg class="stage-pitch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 680" fill="none" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice"><g stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="24" y="24" width="1002" height="632"/><line x1="525" y1="24" x2="525" y2="656"/><circle cx="525" cy="340" r="91.5"/><circle cx="525" cy="340" r="4" fill="currentColor" stroke="none"/><path d="M24 138.4h165v403.2H24"/><path d="M24 248.4h55v183.2H24"/><path d="M1026 138.4H861v403.2h165"/><path d="M1026 248.4H971v183.2h55"/><circle cx="134" cy="340" r="4" fill="currentColor" stroke="none"/><circle cx="916" cy="340" r="4" fill="currentColor" stroke="none"/><path d="M189 273.2 A91.5 91.5 0 0 1 189 406.8"/><path d="M861 273.2 A91.5 91.5 0 0 0 861 406.8"/><path d="M24 44 A20 20 0 0 0 44 24"/><path d="M1006 24 A20 20 0 0 0 1026 44"/><path d="M1026 636 A20 20 0 0 0 1006 656"/><path d="M44 656 A20 20 0 0 0 24 636"/></g></svg>
+    <section class="board nf-card" role="alert" aria-labelledby="nf-title">
+      <div class="board-bar"><span>Torneo no encontrado</span></div>
+      <div class="nf-body">
+        @if (code) { <span class="nf-url" [attr.title]="host + '/' + code">{{ host }}/{{ code }}</span> }
+        <h1 class="nf-title" id="nf-title">No encontramos este torneo</h1>
+        <p class="nf-text">Revisá que el link esté completo o pedí uno nuevo al organizador. También podés pegar acá el código o el link.</p>
+        <form class="nf-row" (ngSubmit)="submit()" novalidate>
+          <input type="text" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pegá el código o el link" aria-label="Código o link del torneo" [(ngModel)]="value" (ngModelChange)="error = ''" [attr.aria-invalid]="error ? 'true' : null" [attr.aria-describedby]="error ? 'nf-error' : null">
+          <button type="submit" class="nf-go">Ver torneo</button>
+        </form>
+        @if (error) { <p class="nf-error" id="nf-error" role="alert">{{ error }}</p> }
+        <a class="nf-link" routerLink="/">Ir al inicio</a>
+      </div>
+    </section>
+  </div>
+  <app-public-footer />
+</div>

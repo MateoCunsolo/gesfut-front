@@ -1,3 +1,11 @@
+@if (desktop) {
+  <!-- Desktop (>= 1024 px): torneo público «Tablero» o «Torneo no encontrado». Sin sidebar del organizador. -->
+  @if (loadError && loadErrorKind === 'not-found') {
+    <app-public-not-found [code]="code" (retry)="loadTournament(true)" />
+  } @else {
+    <app-public-desktop [tournament]="currentTournament.value" [section]="currentActiveComponent" [code]="code" [loading]="loadingTournament" [failed]="loadError" [archived]="archived" (retry)="loadTournament(true)" />
+  }
+} @else {
 <app-tournament-nav [name]="tournamentName" [active]="currentActiveComponent" (sectionChange)="changeComponent($event)" />
 @if (loadError) {
   <section class="connection-error" role="alert">
@@ -35,4 +43,5 @@
   <app-lasts-matches></app-lasts-matches>
 }
 
+}
 }

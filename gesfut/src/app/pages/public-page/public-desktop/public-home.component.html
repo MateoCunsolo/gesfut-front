@@ -1,0 +1,64 @@
+<app-champions />
+@if (shown; as day) {
+  <div class="home-grid">
+    <section class="col" aria-labelledby="home-day-title">
+      <div class="sec-head"><h2 class="sec-title" id="home-day-title">{{ label(day) }}</h2><span class="chip" [class]="'chip ' + chipFor(shownIndex).css">{{ chipFor(shownIndex).text }}</span></div>
+      @for (match of matches; track match.id) {
+        @if (isBye(match)) {
+          <article class="pm bye"><div class="pm-top"><span class="chip chip-next">Fecha libre</span></div><p class="bye-line"><strong>{{ resting(match) ?? 'Ningún equipo' }}</strong> descansa en esta fecha</p></article>
+        } @else {
+          <article class="pm" [class.pending]="!match.isFinished">
+            <div class="pm-top">
+              <span class="chip" [class.chip-final]="match.isFinished" [class.chip-prog]="!match.isFinished">{{ match.isFinished ? 'Finalizado' : 'Programado' }}</span>
+              <span class="when">
+                @if (kickoff(match.dateTime); as k) { <b>{{ k.label }}</b> } @else if (match.dateTime) { <b>{{ match.dateTime }}</b> } @else { <span>Horario por confirmar</span> }
+                @if (venue(match.description); as v) { <span> · {{ v }}</span> }
+              </span>
+            </div>
+            <div class="pm-row">
+              <div class="team r" [class.win]="homeWins(match)" [class.lose]="awayWins(match)"><span class="tname" [attr.title]="match.homeTeam">{{ match.homeTeam }}</span><span class="initials" aria-hidden="true">{{ initials(match.homeTeam) }}</span></div>
+              <div class="sbox" [class.empty]="!match.isFinished" role="img" [attr.aria-label]="match.isFinished ? match.homeGoals + ' a ' + match.awayGoals : 'Partido pendiente'">
+                @if (match.isFinished) { <span>{{ match.homeGoals }}</span><span class="dash">–</span><span>{{ match.awayGoals }}</span> } @else { <span class="dash">–</span> }
+              </div>
+              <div class="team" [class.win]="awayWins(match)" [class.lose]="homeWins(match)"><span class="initials" aria-hidden="true">{{ initials(match.awayTeam) }}</span><span class="tname" [attr.title]="match.awayTeam">{{ match.awayTeam }}</span></div>
+            </div>
+            @if (match.isFinished && penalties(match); as p) { <p class="pm-note">{{ p }}</p> }
+          </article>
+        }
+      } @empty {
+        <p class="board empty">Todavía no hay partidos en esta fecha.</p>
+      }
+      <article class="board">
+        <div class="board-bar"><span>Goleador</span></div>
+        <div class="card-body">
+          @if (topScorer; as scorer) {
+            <div class="scorer"><strong class="goals">{{ scorer.goals }}</strong><div class="who-s"><b>{{ scorer.playerName }}</b><span class="muted">{{ scorer.teamName }} · {{ scorer.goals === 1 ? '1 gol' : scorer.goals + ' goles' }}</span></div></div>
+          } @else {
+            <p class="muted">{{ scorersLoaded ? 'Todavía no hay goles registrados.' : 'Cargando goleador…' }}</p>
+          }
+        </div>
+      </article>
+      @if (mvp) {
+        <article class="board">
+          <div class="board-bar"><span>Jugador de la fecha</span></div>
+          <div class="card-body"><div class="scorer"><i class="fa-solid fa-star mvp-star" aria-hidden="true"></i><div class="who-s"><b>{{ mvp }}</b><span class="muted">{{ label(day) }}</span></div></div></div>
+        </article>
+      }
+    </section>
+    <section class="col" aria-labelledby="home-table-title">
+      <div class="sec-head"><h2 class="sec-title" id="home-table-title">Tabla de posiciones</h2></div>
+      <app-public-standings [participants]="tournament.participants" [upTo]="upTo" [championOfLeagueId]="tournament.championOfLeagueId" [championOfPlayoffsId]="tournament.championOfPlayoffsId" />
+    </section>
+  </div>
+  @if (days.length > 1) {
+    <nav class="days" aria-label="Fechas del torneo">
+      @for (d of days; track trackDay($index, d); let i = $index) {
+        <button type="button" class="fch" [class.now]="i === shownIndex" [attr.aria-pressed]="i === shownIndex" (click)="pick(i)">
+          <span class="n">{{ label(d) }}</span><span class="chip" [class]="'chip ' + chipFor(i).css">{{ chipFor(i).text }}</span><span class="d">{{ countLabel(d) }}</span>
+        </button>
+      }
+    </nav>
+  }
+} @else {
+  <div class="empty-state"><h3>El calendario todavía no está listo</h3><p>Los encuentros aparecerán cuando se inicialice el torneo.</p></div>
+}

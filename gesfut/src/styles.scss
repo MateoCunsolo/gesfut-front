@@ -429,3 +429,9 @@ app-root .title {margin-bottom:12px;}
 }
 @media (min-width: 1280px) { app-root.admin-frame { --admin-sidebar-w: 240px; } }
 @media (min-width: 1440px) { app-root.admin-frame { --admin-sidebar-w: 256px; --admin-content-pad: 48px; } }
+
+/* Torneo publico y Torneo no encontrado (desktop >= 1024): llevan su propia cabecera y pie, se oculta el cascaron global. */
+@media (min-width: 1024px) {
+  app-root:has(.pub-shell) app-header, app-root:has(.pub-shell) app-footer,
+  app-root:has(.nf-shell) app-header, app-root:has(.nf-shell) app-footer { display: none !important; }
+}
