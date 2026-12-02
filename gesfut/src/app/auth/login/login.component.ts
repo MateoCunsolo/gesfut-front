@@ -7,15 +7,18 @@ import { DashboardService } from '../../core/services/dashboard.service';
 import { AlertService } from '../../core/services/alert.service';
 import { isRegisteredNotice, resendMessage, resendTooManyMessage, retryAfterFromError, REGISTERED_NOTICE, SHOW_RESEND_AFTER_REGISTER, LOGIN_BAD_CREDENTIALS, LOGIN_EMAIL_INVALID, LOGIN_EMAIL_REQUIRED, LOGIN_PASSWORD_REQUIRED, NETWORK_ERROR, SERVER_ERROR, SESSION_EXPIRED, TOO_MANY_ATTEMPTS } from '../auth-messages';
 import { GoogleSignInComponent } from '../google-sign-in/google-sign-in.component';
+import { AuthShellComponent, desktopAuthLayout } from '../../shared/auth-shell/auth-shell.component';
 
 @Component({
     selector: 'app-login',
-    imports: [RouterModule, ReactiveFormsModule, GoogleSignInComponent],
+    imports: [RouterModule, ReactiveFormsModule, GoogleSignInComponent, AuthShellComponent],
     templateUrl: './login.component.html',
     styleUrls: ['./login.component.scss']
 })
 
 export class LoginComponent {
+  /** D3: desde 1024 px el botón de Google va debajo del formulario (split de desktop). */
+  protected readonly desktop = desktopAuthLayout();
   /** Mostrar/Ocultar contraseña (visible, sin depender de un intento fallido). */
   showPassword = false;
   loginForm: FormGroup;

@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AlertService } from '../../core/services/alert.service';
 import { GoogleSignInComponent } from '../google-sign-in/google-sign-in.component';
+import { AuthShellComponent, desktopAuthLayout } from '../../shared/auth-shell/auth-shell.component';
 import {
   NETWORK_ERROR,
   REGISTERED_ALERT,
@@ -28,11 +29,13 @@ import {
 
 @Component({
     selector: 'app-register',
-    imports: [CommonModule, ReactiveFormsModule, GoogleSignInComponent],
+    imports: [CommonModule, ReactiveFormsModule, GoogleSignInComponent, AuthShellComponent],
     templateUrl: './register.component.html',
     styleUrl: './register.component.scss'
 })
 export class RegisterComponent {
+  /** D3: desde 1024 px el botón de Google va debajo del formulario (split de desktop). */
+  protected readonly desktop = desktopAuthLayout();
   private alertService = inject(AlertService);
   error: String = '';
   registerForm: FormGroup;

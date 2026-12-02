@@ -54,7 +54,10 @@ export function gisButtonWidth(containerWidth: number): number {
   standalone: true,
   template: `
     @if (enabled) {
-      <div class="google-sign-in" [attr.aria-busy]="busy">
+      <div class="google-sign-in" [class.is-bottom]="placement === 'bottom'" [attr.aria-busy]="busy">
+        @if (placement === 'bottom') {
+          <div class="google-sign-in__divider" role="separator" aria-label="o"><span>o</span></div>
+        }
         <div class="google-sign-in__slot" [class.is-busy]="busy">
           <div #button class="google-sign-in__button" [attr.inert]="busy ? '' : null"></div>
           @if (busy) {
@@ -67,7 +70,9 @@ export function gisButtonWidth(containerWidth: number): number {
           </div>
         }
         <p class="google-sign-in__terms">Al continuar con Google aceptás los <a href="/terminos" target="_blank" rel="noopener noreferrer">Términos y Condiciones</a> y la <a href="/privacidad" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>.</p>
-        <div class="google-sign-in__divider" role="separator" aria-label="o"><span>o</span></div>
+        @if (placement !== 'bottom') {
+          <div class="google-sign-in__divider" role="separator" aria-label="o"><span>o</span></div>
+        }
       </div>
     }
   `,
@@ -84,11 +89,22 @@ export function gisButtonWidth(containerWidth: number): number {
     .form-alert .error { margin: 0; }
     .google-sign-in__divider { display: flex; align-items: center; gap: 12px; margin: 4px 0; color: var(--muted); font-size: 1.4rem; }
     .google-sign-in__divider::before, .google-sign-in__divider::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--line); }
+    /* D3 (desktop): separador arriba y botón de GIS como secundario de marca (borde verde); términos alineados a la izquierda. */
+    .google-sign-in.is-bottom { gap: 0; margin-top: 24px; }
+    .is-bottom .google-sign-in__divider { margin: 0 0 16px; font-weight: 500; }
+    .is-bottom .google-sign-in__divider span { padding: 0 12px; }
+    .is-bottom .google-sign-in__button { align-items: center; min-height: 48px; overflow: hidden; border: 1.5px solid var(--primary-color); border-radius: 10px; background: var(--surface); }
+    .is-bottom .google-sign-in__status { text-align: left; }
+    .is-bottom .form-alert { margin-top: 12px; }
+    .is-bottom .google-sign-in__terms { margin-top: 14px; font-size: 13px; text-align: left; }
+    .is-bottom .google-sign-in__terms a { font-weight: 600; text-underline-offset: 2px; }
   `],
 })
 export class GoogleSignInComponent implements OnInit, OnDestroy {
   /** true en /auth/signup: el botón oficial usa el texto signup_with (en login, signin_with). El aviso de términos se muestra en las dos pantallas: el back guarda acceptedTermsAt también si el alta sale del botón del login. */
   @Input() signup = false;
+  /** 'bottom' (desktop, D3): el botón va debajo del formulario con el separador «o» arriba. 'top' (mobile): como siempre. */
+  @Input() placement: 'top' | 'bottom' = 'top';
   @ViewChild('button') set buttonRef(ref: ElementRef<HTMLElement> | undefined) {
     this.buttonEl = ref?.nativeElement;
     this.render();

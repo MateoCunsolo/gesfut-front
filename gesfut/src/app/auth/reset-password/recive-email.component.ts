@@ -11,15 +11,18 @@ import { SessionService } from '../../core/services/manager/session.service';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { AlertService } from '../../core/services/alert.service';
 import { Router } from '@angular/router';
+import { AuthShellComponent } from '../../shared/auth-shell/auth-shell.component';
 
 @Component({
     selector: 'app-recive-email',
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, AuthShellComponent],
     template: `
+  <app-auth-shell>
   <section>
     <div class="form">
       @if (sentTo) {
         <div class="result-state" role="status">
+          <div class="mail-mark" aria-hidden="true"><i class="fas fa-envelope"></i></div>
           <h1 class="title">Revisá tu correo</h1>
           <p class="intro">Si <strong>{{ sentTo }}</strong> tiene una cuenta en Gesfut, te enviamos un enlace para crear una nueva contraseña. Puede tardar unos minutos; revisá también spam o correo no deseado.</p>
           <button type="button" class="base-button" (click)="toLogin()">Volver a ingresar</button>
@@ -49,12 +52,13 @@ import { Router } from '@angular/router';
           <button type="submit" class="base-button">Enviar enlace</button>
         }
         <div class="secondary-actions">
-          <button type="button" class="link" (click)="toLogin()">¿Te acordaste? Ingresar</button>
+          <p class="auth-close">¿Te acordaste? <button type="button" class="link" (click)="toLogin()">Ingresar</button></p>
         </div>
       </form>
       }
     </div>
   </section>
+  </app-auth-shell>
     `,
     styleUrls: ['../login/login.component.scss', '../auth-extra.scss']
 })

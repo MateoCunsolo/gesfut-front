@@ -1,6 +1,7 @@
+<app-auth-shell>
 <section>
   <div class="form">
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+    <form class="auth-form--login" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
       <h1 class="title">Ingresar a Gesfut</h1>
     @if (registeredNotice) { <p class="form-hint" role="status">{{ registeredNoticeText }}</p> }
     @if (showResend) { <p class="form-hint" role="status">¿No te llegó el mail? Escribí tu mail y te lo reenviamos. <button type="button" class="text-action" [disabled]="resendCooldown > 0" (click)="sendVerification()" [attr.aria-label]="resendCooldown > 0 ? 'Reenviar mail disponible en ' + resendCooldown + ' segundos' : 'Reenviar mail de verificación'">{{ resendCooldown > 0 ? 'Reenviar mail (' + resendCooldown + ' s)' : 'Reenviar mail' }}</button></p> }
@@ -16,7 +17,7 @@
         }
       </div>
 
-      <app-google-sign-in></app-google-sign-in>
+      @if (!desktop()) { <app-google-sign-in></app-google-sign-in> }
 
       <label class="field-label" for="email">Correo electrónico</label>
       <div class="form-group input-icon">
@@ -51,6 +52,8 @@
         <button type="button" class="link" (click)="toForgotPassword()">Olvidé mi contraseña</button>
         <button type="button" class="link" (click)="toRegister()">Crear una cuenta</button>
       </div>
+      @if (desktop()) { <app-google-sign-in placement="bottom"></app-google-sign-in> }
     </form>
   </div>
 </section>
+</app-auth-shell>

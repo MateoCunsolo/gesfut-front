@@ -1,3 +1,4 @@
+<app-auth-shell>
 <section>
   <div class="form">
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
@@ -13,7 +14,7 @@
         </div>
       }
 
-      <app-google-sign-in [signup]="true"></app-google-sign-in>
+      @if (!desktop()) { <app-google-sign-in [signup]="true"></app-google-sign-in> }
 
       <label class="field-label" for="name">Nombre</label>
       <div class="form-group input-icon">
@@ -82,9 +83,11 @@
       </div>
 
       <button class="base-button" type="submit" [disabled]="isLoading || !termsAccepted">{{ isLoading ? 'Creando cuenta…' : 'Crear cuenta' }}</button>
+      @if (desktop()) { <app-google-sign-in [signup]="true" placement="bottom"></app-google-sign-in> }
       <div class="secondary-actions">
-        <button type="button" class="link" (click)="toLogin()">¿Ya tenés cuenta? Ingresar</button>
+        <p class="auth-close">¿Ya tenés cuenta? <button type="button" class="link" (click)="toLogin()">Ingresar</button></p>
       </div>
     </form>
   </div>
 </section>
+</app-auth-shell>
