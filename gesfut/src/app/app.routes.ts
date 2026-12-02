@@ -5,11 +5,24 @@ import { isAuthGuard } from './core/guards/is-auth.guard';
 
 import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
 
+/**
+ * D3: alias de las pantallas de auth. Redirigen con pathMatch 'full' (conservan query params y fragment) y van antes de
+ * 'auth' y de ':code', para que "login", "signup" y "register" no se tomen como código de torneo.
+ * No pisan /auth/** (verify-email/:token, reset-password#t=…): 'auth' solo redirige cuando la URL es exactamente /auth.
+ */
+export const AUTH_ALIAS_REDIRECTS: Routes = [
+    { path: 'login', redirectTo: 'auth/login', pathMatch: 'full' },
+    { path: 'auth', redirectTo: 'auth/login', pathMatch: 'full' },
+    { path: 'signup', redirectTo: 'auth/signup', pathMatch: 'full' },
+    { path: 'register', redirectTo: 'auth/signup', pathMatch: 'full' },
+];
+
 export const routes: Routes = [
     {
         path: '', loadComponent: () => import('./guest/landing/landing.component').then(m => m.LandingComponent),
         canActivate: [isAuthGuard]
     },
+    ...AUTH_ALIAS_REDIRECTS,
     {
         path: 'auth', loadChildren : () => import('./auth/auth.routes').then(m =>m.AUTH_ROUTES),
         canActivate: [isAuthGuard]

@@ -3,13 +3,15 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/manager/auth.service';
 import { resendTooManyMessage, retryAfterFromError } from '../../auth-messages';
+import { AuthShellComponent } from '../../../shared/auth-shell/auth-shell.component';
 
 /** 12 Verificar correo: mismo contenedor que el login; el motivo del error solo se muestra si lo informa el servidor. */
 @Component({
   selector: 'app-verify-email',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AuthShellComponent],
   styleUrls: ['../../login/login.component.scss', '../../auth-extra.scss'],
   template: `
+    <app-auth-shell>
     <section>
       <div class="form">
         @if (state === 'checking') {
@@ -54,6 +56,7 @@ import { resendTooManyMessage, retryAfterFromError } from '../../auth-messages';
         }
       </div>
     </section>
+    </app-auth-shell>
   `,
 })
 export class VerifyEmailComponent {

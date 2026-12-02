@@ -12,12 +12,14 @@ import { AlertService } from '../../core/services/alert.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Meta } from '@angular/platform-browser';
 import { changePasswordErrorText, clearUrlFragment, readResetFragment } from './reset-token';
+import { AuthShellComponent } from '../../shared/auth-shell/auth-shell.component';
 
 @Component({
   selector: 'app-reset-password2',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AuthShellComponent],
   styleUrls: ['../login/login.component.scss', '../auth-extra.scss'],
   template: `
+    <app-auth-shell [active]="!isFromSession">
     <section>
       <div class="form">
         @if (linkState === 'checking') {
@@ -93,7 +95,7 @@ import { changePasswordErrorText, clearUrlFragment, readResetFragment } from './
           }
           <div class="secondary-actions">
           @if (!isFromSession) {
-            <button type="button" class="link" (click)="toLogin()">¿Te acordaste? Ingresar</button>
+            <p class="auth-close">¿Te acordaste? <button type="button" class="link" (click)="toLogin()">Ingresar</button></p>
           } @else {
             <button type="button" class="link" (click)="back()">Volver al panel</button>
           }
@@ -102,6 +104,7 @@ import { changePasswordErrorText, clearUrlFragment, readResetFragment } from './
         }
       </div>
     </section>
+    </app-auth-shell>
   `,
 })
 export class ResetPasswordComponent {

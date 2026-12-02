@@ -1,0 +1,65 @@
+/* D3: solo variables existentes. Sin ViewEncapsulation: pisa los estilos de las vistas de auth, que usan las mismas clases. */
+app-auth-shell { display: contents; }
+.auth-brand, .mail-mark { display: none; }
+.auth-close { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 .35em; min-height: 44px; margin: 0; font-size: 1.4rem; color: var(--primary-color); }
+.auth-close .link { margin: 0; }
+
+@media (min-width: 1024px) {
+  app-root:has(.auth-shell) > app-header, app-root:has(.auth-shell) > app-footer { display: none !important; }
+  .auth-shell { display: flex; align-items: flex-start; min-height: 100dvh; background: var(--bg-color); }
+
+  .auth-brand { position: sticky; top: 0; flex: 0 0 50%; width: 50%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; padding: 48px 56px 40px; background: var(--primary-color); color: var(--font-color-ligth); }
+  .auth-pitch { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .08; color: var(--font-color-ligth); pointer-events: none; }
+  .auth-wordmark { position: relative; z-index: 1; width: max-content; font-family: 'Play', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: .04em; color: var(--font-color-ligth); text-decoration: none; }
+  .auth-wordmark .dot { color: var(--secondary-color); }
+  .auth-wordmark:focus-visible { outline: 3px solid var(--secondary-color); outline-offset: 3px; }
+  .auth-phrase { position: relative; z-index: 1; max-width: 9.2em; margin: auto 0 0; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: clamp(44px, 4.25vw, 61px); font-weight: 800; line-height: .95; letter-spacing: .01em; text-transform: uppercase; color: var(--surface); }
+  .auth-phrase .accent { color: var(--terciary-color); }
+  .auth-credit { position: relative; z-index: 1; margin: auto 0 0; font-size: 13px; color: color-mix(in srgb, var(--font-color-ligth) 80%, transparent); }
+
+  .auth-shell .auth-main { flex: 1 1 0; min-width: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 48px 32px; background: var(--bg-color); }
+  .auth-col { width: 100%; max-width: 440px; }
+  .auth-shell .auth-main section { display: block; width: 100%; min-height: 0; padding: 0; background: transparent; }
+  .auth-shell .auth-main .form { max-width: none; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .auth-shell .auth-main form, .auth-shell .auth-main .result-state { display: block; }
+
+  /* Tipografía y textos */
+  .auth-shell .auth-main .title { margin: 0 0 8px; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 31px; font-weight: 800; line-height: 1.15; letter-spacing: .01em; text-align: left; color: var(--ink); }
+  .auth-shell .auth-main .auth-form--login .title { margin-bottom: 28px; }
+  .auth-shell .auth-main .intro { margin: 0 0 24px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+  .auth-shell .auth-main .field-label { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+  .auth-shell .auth-main .field-help { margin: -10px 0 16px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .auth-shell .auth-main .form-hint { margin: 0 0 16px; font-size: 14px; line-height: 1.45; color: var(--ink); }
+
+  /* Campos */
+  .auth-shell .auth-main .form-group { margin: 0 0 16px; }
+  .auth-shell .auth-main .input-icon input:not([type=checkbox]):not([type=radio]) { height: 48px; min-height: 48px; padding: 0 14px 0 44px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 16px; }
+  .auth-shell .auth-main .input-icon input:not([type=checkbox]):not([type=radio]):focus { border-color: var(--primary-color); }
+  .auth-shell .auth-main .password-field input:not([type=checkbox]):not([type=radio]) { padding-right: 96px; }
+  .auth-shell .auth-main .input-icon i { left: 14px; font-size: 16px; color: var(--muted); pointer-events: none; }
+  .auth-shell .auth-main .input-icon input:focus + i { color: var(--primary-color); }
+  .auth-shell .auth-main .toggle-password { right: 6px; min-height: 36px; font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .auth-shell .auth-main .error-message, .auth-shell .auth-main .error-message.field-error-slot { min-height: 0; margin: -8px 0 16px; }
+  .auth-shell .auth-main .error-message:not(:has(p)), .auth-shell .auth-main .error-message.field-error-slot:not(:has(p)) { display: block; height: 0; min-height: 0; margin: 0; overflow: hidden; }
+  .auth-shell .auth-main .error { padding: 0; font-size: 13px; line-height: 1.4; }
+  .auth-shell .auth-main .form-alert-slot { min-height: 0; }
+  .auth-shell .auth-main .form-alert { margin: 0 0 16px; }
+
+  /* Botones y links */
+  .auth-shell .auth-main .base-button { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 48px; min-height: 48px; margin-top: 8px; padding: 0 20px; border-radius: 10px; background: var(--primary-color); color: var(--surface); font-family: 'Barlow Condensed', var(--font-type-primary); font-size: 16px; font-weight: 700; line-height: 1; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 2px 0 var(--primary-hover); }
+  .auth-shell .auth-main .base-button:hover:not(:disabled), .auth-shell .auth-main .base-button:focus-visible { background: var(--primary-hover); }
+  .auth-shell .auth-main .intro + .base-button { margin-top: 0; }
+  .auth-shell .auth-main .link, .auth-shell .auth-main .text-action { min-height: 32px; margin: 0; padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--primary-color); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .auth-shell .auth-main .link:hover { color: var(--primary-hover); }
+  .auth-shell .auth-main .secondary-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin-top: 16px; }
+  .auth-shell .auth-main .result-state .secondary-actions { justify-content: flex-start; }
+  .auth-shell .auth-main .auth-close { min-height: 32px; font-size: 14px; color: var(--ink); }
+
+  /* Términos del alta (Spec 4 sigue: texto corrido sin columnas) */
+  .auth-shell .auth-main .terms-field { gap: 12px; margin: 2px 0 0; font-size: 14px; }
+  .auth-shell .auth-main .terms-field label { min-height: 44px; font-size: 14px; line-height: 1.4; }
+  .auth-shell .auth-main .terms-field a { font-weight: 600; text-underline-offset: 2px; }
+
+  /* «Revisá tu correo» */
+  .auth-shell .auth-main .mail-mark { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 0 20px; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary-color); font-size: 24px; }
+}
