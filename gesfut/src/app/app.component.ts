@@ -26,7 +26,7 @@ export class AppComponent {
   private readonly alertService = inject(AlertService);
   private readonly router = inject(Router);
   /** D1: rutas /admin/** usan el cascarón de desktop (sidebar + barra) a partir de 1024 px. */
-  isAdminRoute = false;
+  isAdminRoute = isAdminPathname();
 
   /** Plan 22/10 #10: "Saltar al contenido" mueve el foco al contenido sin tocar la URL ni el router. */
   skipToContent(event: Event): void {
@@ -37,7 +37,7 @@ export class AppComponent {
   }
 
   ngOnInit(): void {
-    this.isAdminRoute = isAdminUrl(this.router.url);
+    this.isAdminRoute = isAdminPathname();
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) this.isAdminRoute = isAdminUrl(event.urlAfterRedirects);
     });
@@ -112,3 +112,8 @@ export class AppComponent {
 }
 
 function isAdminUrl(url: string): boolean { return /^\/admin(\/|$|\?|#)/.test(url || ''); }
+
+function isAdminPathname(): boolean {
+  const path = typeof window !== 'undefined' && window.location ? window.location.pathname : '';
+  return isAdminUrl(path);
+}

@@ -72,14 +72,18 @@ function adminShellState() {
           @for (item of tournamentItems; track item.id) {
             @if (item.needsCalendar && !s.hasCalendar()) {
               <button type="button" class="side-item muted" aria-disabled="true" title="Se habilita cuando generes el calendario">{{ item.label }}</button>
+            } @else if (resultLock()) {
+              <button type="button" class="side-item muted" [class.active]="activeTournament() === item.id" aria-disabled="true" title="Guardá o descartá el resultado para salir">{{ item.label }}</button>
             } @else {
               <button type="button" class="side-item" [class.active]="activeTournament() === item.id" [attr.aria-current]="activeTournament() === item.id ? 'page' : null" (click)="goTournament(item.id)">{{ item.label }}</button>
             }
           }
-          @if (s.hasCalendar()) {
-            <button type="button" class="side-item" (click)="share()">Compartir</button>
-          } @else {
+          @if (!s.hasCalendar()) {
             <button type="button" class="side-item muted" aria-disabled="true" title="Se habilita cuando generes el calendario">Compartir</button>
+          } @else if (resultLock()) {
+            <button type="button" class="side-item muted" aria-disabled="true" title="Guardá o descartá el resultado para salir">Compartir</button>
+          } @else {
+            <button type="button" class="side-item" (click)="share()">Compartir</button>
           }
         </nav>
       </section>
@@ -141,6 +145,9 @@ export class AdminSidebarComponent {
     return 'panel';
   });
 
+  /** Como en mobile, que oculta la barra de secciones durante load-result: el editor no está al alcance del shell para reutilizar canLeave(). */
+  protected readonly resultLock = computed(() => this.s.tournamentSection() === 'load-result');
+
   protected readonly activeTournament = computed<TournamentItem | null>(() => {
     switch (this.s.tournamentSection()) {
       case 'recap': case 'dashboard': return 'inicio';
@@ -165,6 +172,7 @@ export class AdminSidebarComponent {
   }
 
   goTournament(item: TournamentItem): void {
+    if (this.resultLock()) return;
     const withCalendar = this.s.hasCalendar();
     const target: Record<TournamentItem, string> = {
       inicio: withCalendar ? 'recap' : 'dashboard',
@@ -176,7 +184,10 @@ export class AdminSidebarComponent {
     this.s.dashboard.setActiveTournamentComponent(target[item]);
   }
 
-  share(): void { void shareTournament(this.s.tournamentCode(), this.alerts); }
+  share(): void {
+    if (this.resultLock()) return;
+    void shareTournament(this.s.tournamentCode(), this.alerts);
+  }
 
   logout(): Promise<void> { return logoutFrom(this.s.router, this.session); }
 }
