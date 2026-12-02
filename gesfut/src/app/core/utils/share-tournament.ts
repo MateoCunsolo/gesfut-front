@@ -5,6 +5,23 @@ export function tournamentPublicLink(code: string, origin: string = window.locat
   return new URL('/' + encodeURIComponent(code), origin).href;
 }
 
+/** Marca de «ya compartí este torneo en este navegador» (paso 4 de la guía). */
+export function sharedTournamentKey(code: string): string {
+  return 'gesfut.shared.' + String(code ?? '').trim();
+}
+
+export function wasTournamentShared(code: string | null | undefined, store: Pick<Storage, 'getItem'> | null = typeof localStorage !== 'undefined' ? localStorage : null): boolean {
+  const c = String(code ?? '').trim();
+  if (!c || !store) return false;
+  return store.getItem(sharedTournamentKey(c)) === '1';
+}
+
+export function markTournamentShared(code: string | null | undefined, store: Pick<Storage, 'setItem'> | null = typeof localStorage !== 'undefined' ? localStorage : null): void {
+  const c = String(code ?? '').trim();
+  if (!c || !store) return;
+  try { store.setItem(sharedTournamentKey(c), '1'); } catch { /* sin storage */ }
+}
+
 /** Muestra el link y lo copia. Sin código no arma un link vacío (antes llevaba a "/"). */
 export async function shareTournament(code: string | null | undefined, alerts: AlertService): Promise<void> {
   if (!code) { alerts.errorAlert('Abrí un torneo para compartirlo.'); return; }
@@ -16,6 +33,7 @@ export async function shareTournament(code: string | null | undefined, alerts: A
     const t = document.createElement('textarea'); t.value = link; document.body.appendChild(t); t.select();
     document.execCommand('copy'); document.body.removeChild(t); alerts.successAlert('Link copiado');
   }
+  markTournamentShared(code);
 }
 
 /** Link wa.me con texto + link publico (sin codigo corto). */

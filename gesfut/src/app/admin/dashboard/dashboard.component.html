@@ -1,1 +1,121 @@
-<main class="admin-dashboard"><header class="page-heading"><h1>Panel central</h1></header><app-onboarding-guide (go)="changeComponent($event)" /><section class="dashboard-actions"><button type="button" class="dashboard-link" (click)="changeComponent('list-tournaments')"><i class="fa-solid fa-trophy" aria-hidden="true"></i><span><strong>Mis torneos</strong><small>Calendario, resultados y clasificación</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button><button type="button" class="dashboard-link" (click)="changeComponent('list-teams')"><i class="fa-solid fa-users" aria-hidden="true"></i><span><strong>Mis equipos</strong><small>Planteles y estadísticas de los jugadores</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></section><div class="page-actions"><button type="button" class="base-button" (click)="changeComponent('create-tournament')"><i class="fa-solid fa-plus" aria-hidden="true"></i> Crear torneo</button><button type="button" class="button-secondary" (click)="changeComponent('create-team')">Crear equipo</button></div>@if(flagIsMyTournament()){<section class="last-tournament"><span class="eyebrow">Retomar último torneo</span><button type="button" class="resume-tournament" (click)="toTournament(lastTournamentClicked)">{{lastTournamentName() || 'Abrir torneo'}} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></section>}</main>
+<main class="admin-dashboard">
+  <header class="page-heading">
+    <h1>Panel central</h1>
+  </header>
+
+  <div class="panel-grid" [class.guide-on]="guideVisible()">
+    <app-onboarding-guide class="panel-guide" (go)="changeComponent($event)" (visibilityChange)="onGuideVisibility($event)" />
+
+    @if (guideVisible()) {
+      <article class="board panel-status">
+        <div class="board-bar"><span>Este torneo</span></div>
+        @if (featured(); as t) {
+          <div class="status-body">
+            <div class="status-head">
+              <h3>{{ t.name }}</h3>
+              <span class="chip" [attr.data-kind]="chipOf(t).kind">{{ chipOf(t).chip }}</span>
+            </div>
+            <p>{{ chipOf(t).line }}</p>
+            @if (tournaments().length > 1) {
+              <button type="button" class="text-link" (click)="changeComponent('list-tournaments')">Cambiar de torneo</button>
+            }
+          </div>
+        } @else {
+          <div class="empty">
+            <h3>Todavía no hay un torneo</h3>
+            <p>Cuando lo crees, acá vas a ver su estado.</p>
+          </div>
+        }
+      </article>
+    } @else {
+      <article class="board panel-next">
+        <div class="board-bar"><span>Próximo partido</span></div>
+        @if (nextMatch(); as m) {
+          <div class="match-body">
+            <p class="match-meta">@if (m.numberOfMatchDay) {Fecha {{ m.numberOfMatchDay }}} @if (m.dateTime) {<span>{{ formatWhen(m.dateTime) }}</span>}</p>
+            <p class="match-teams"><strong>{{ m.homeTeam }}</strong> <span aria-hidden="true">vs</span> <strong>{{ m.awayTeam }}</strong></p>
+          </div>
+        } @else {
+          <div class="empty">
+            <h3>Todavía no hay fixture</h3>
+            <p>Cuando lo generes, acá va a aparecer el próximo partido.</p>
+          </div>
+        }
+      </article>
+      <article class="board panel-table">
+        <div class="board-bar"><span>Posiciones</span></div>
+        @if (standings().length) {
+          <table class="mini-table">
+            <caption class="sr-only">Posiciones del torneo</caption>
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">Equipo</th><th scope="col">Pts</th></tr>
+            </thead>
+            <tbody>
+              @for (row of standings(); track row.idParticipant; let i = $index) {
+                @if (i < 6) {
+                  <tr>
+                    <td class="pos">{{ i + 1 }}</td>
+                    <td class="team">{{ row.name }}</td>
+                    <td class="pts">{{ row.statistics.points }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        } @else {
+          <div class="empty">
+            <h3>La tabla se arma junto con el calendario</h3>
+            <p>Cuando generes las fechas, acá vas a ver las posiciones.</p>
+          </div>
+        }
+      </article>
+    }
+
+    <section class="dashboard-actions panel-quick">
+      <button type="button" class="dashboard-link" (click)="changeComponent('list-tournaments')">
+        <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+        <span>
+          <strong>Mis torneos</strong>
+          <small>{{ tournamentsLine() }}</small>
+        </span>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="dashboard-link" (click)="changeComponent('list-teams')">
+        <i class="fa-solid fa-users" aria-hidden="true"></i>
+        <span>
+          <strong>Mis equipos</strong>
+          <small>{{ equiposLine() }}</small>
+        </span>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>
+    </section>
+
+    @if (guideKnown() && !guideVisible()) {
+      <div class="page-actions">
+        @if (tournaments().length === 0) {
+          <button type="button" class="base-button" (click)="changeComponent('create-tournament')">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Crear tu primer torneo
+          </button>
+        } @else if (featured()?.haveParticipants) {
+          <button type="button" class="base-button" (click)="toFeaturedOrLast()">Ir a mi torneo</button>
+          <button type="button" class="button-secondary" (click)="changeComponent('create-team')">Crear equipo</button>
+        } @else if (featured()) {
+          <button type="button" class="base-button" (click)="toFeaturedOrLast()">Generar calendario</button>
+          <button type="button" class="button-secondary" (click)="changeComponent('create-team')">Crear equipo</button>
+        } @else {
+          <button type="button" class="base-button" (click)="changeComponent('create-tournament')">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Crear torneo
+          </button>
+          <button type="button" class="button-secondary" (click)="changeComponent('create-team')">Crear equipo</button>
+        }
+      </div>
+    }
+
+    @if (flagIsMyTournament()) {
+      <section class="last-tournament">
+        <span class="eyebrow">Retomar último torneo</span>
+        <button type="button" class="resume-tournament" (click)="toTournament(lastTournamentClicked)">{{ lastTournamentName() || 'Abrir torneo' }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+      </section>
+    }
+  </div>
+</main>

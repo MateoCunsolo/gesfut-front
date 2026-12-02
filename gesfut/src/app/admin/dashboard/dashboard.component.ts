@@ -1,12 +1,17 @@
-import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
 import { getLastTournament, forgetLastTournament } from '../../core/utils/last-tournament';
-import { FooterComponent } from "../../shared/footer/footer.component";
 import { DashboardService } from '../../core/services/dashboard.service';
 import { Router } from '@angular/router';
 import { TournamentService } from '../../core/services/tournament/tournament.service';
-import { NgIf } from '@angular/common';
+import { AdminService } from '../../core/services/manager/admin.service';
 import { OnboardingGuideComponent } from '../onboarding-guide/onboarding-guide.component';
 import { OwnedNameGate } from '../../core/utils/owned-name';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { MatchResponse, ParticipantResponse } from '../../core/models/tournamentResponse';
+import { TournamentResponseShort } from '../../core/models/tournamentResponseShort';
+import { countRealTeams } from '../onboarding-guide/onboarding-steps';
+import { equiposCardLine, featuredTournament, nextOpenMatch, standingsFromFull, tournamentChip, tournamentsCardLine } from './panel-insights';
 
 @Component({
     selector: 'app-dashboard',
@@ -19,22 +24,50 @@ export class DashboardComponent {
 
   private dashboardService = inject(DashboardService);
   private tournamentService = inject(TournamentService);
+  private adminService = inject(AdminService);
   private router = inject(Router);
   lastTournamentClicked: string = '';
   readonly lastTournamentName = signal('');
   /** C(a): oculto hasta que el servidor confirme que el torneo es del usuario. Signal: el componente es OnPush
    *  (con un boolean comun la respuesta asincronica no repintaba y el panel no aparecia nunca). */
   flagIsMyTournament = signal(false);
-  constructor() {} 
+  readonly guideKnown = signal(false);
+  readonly guideVisible = signal(false);
+  readonly teamCount = signal(0);
+  readonly tournaments = signal<TournamentResponseShort[]>([]);
+  readonly featured = signal<TournamentResponseShort | null>(null);
+  readonly nextMatch = signal<MatchResponse | null>(null);
+  readonly standings = signal<ParticipantResponse[]>([]);
+  readonly tournamentsLine = computed(() => tournamentsCardLine(this.featured(), this.tournaments().length));
+  readonly equiposLine = computed(() => equiposCardLine(this.teamCount()));
+
+  constructor() {}
 
   ngOnInit() {
     const last = getLastTournament();
     this.lastTournamentClicked = last?.code ?? '';
-    if(this.lastTournamentClicked !== '') this.isMyTournament(this.lastTournamentClicked);
+    if (this.lastTournamentClicked !== '') this.isMyTournament(this.lastTournamentClicked);
+    this.loadPanel();
   }
 
   changeComponent(component:string) {
     this.dashboardService.setActiveDashboardAdminComponent(component);
+  }
+
+  onGuideVisibility(visible: boolean) {
+    this.guideVisible.set(visible);
+    this.guideKnown.set(true);
+  }
+
+  chipOf(t: TournamentResponseShort) {
+    return tournamentChip(t);
+  }
+
+  formatWhen(value: string): string {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
   }
 
   isMyTournament(code: string) {
@@ -73,8 +106,53 @@ export class DashboardComponent {
         this.flagIsMyTournament.set(false);
       }
     });
+  }
 
+  toFeaturedOrLast() {
+    const t = this.featured();
+    const code = t?.code || this.lastTournamentClicked;
+    if (!code) {
+      this.changeComponent('list-tournaments');
+      return;
+    }
+    if (t?.name) this.dashboardService.setNameTournament(t.name);
+    this.router.navigate([`/admin/tournaments/${code}`]);
+  }
+
+  private loadPanel(): void {
+    forkJoin({
+      teams: this.adminService.getTeams().pipe(catchError(() => of([]))),
+      list: this.tournamentService.getTournamentShortList().pipe(catchError(() => of([]))),
+    }).subscribe(({ teams, list }) => {
+      this.teamCount.set(countRealTeams(teams));
+      const tournaments = list ?? [];
+      this.tournaments.set(tournaments);
+      const featured = featuredTournament(tournaments, this.lastTournamentClicked);
+      this.featured.set(featured);
+      if (featured?.haveParticipants) this.loadInsights(featured.code);
+      else {
+        this.nextMatch.set(null);
+        this.standings.set([]);
+      }
+    });
+  }
+
+  private loadInsights(code: string): void {
+    this.tournamentService.getTournamentFull(code).subscribe({
+      next: (full) => {
+        if (!full) {
+          this.nextMatch.set(null);
+          this.standings.set([]);
+          return;
+        }
+        this.nextMatch.set(nextOpenMatch(full));
+        this.standings.set(standingsFromFull(full));
+      },
+      error: () => {
+        this.nextMatch.set(null);
+        this.standings.set([]);
+      }
+    });
   }
 
 }
-  
