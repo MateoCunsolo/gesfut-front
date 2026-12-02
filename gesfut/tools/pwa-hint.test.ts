@@ -11,14 +11,16 @@ test('localStorage no disponible no rompe', () => {
   const bad = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); } };
   assert.equal(isPwaHintDismissed(bad), false); assert.doesNotThrow(() => dismissPwaHint(bad)); assert.equal(isPwaHintDismissed(null), false);
 });
-test('template: toast A cerrable, textos de Spec 1 y oculto en admin', () => {
+test('template: toast A cerrable, textos de Spec 1 y solo en home', () => {
   const c = readFileSync(new URL('../src/app/shared/pwa-status/pwa-status.component.ts', import.meta.url), 'utf8');
   assert.match(c, /aria-label="Cerrar aviso"/);
   assert.match(c, /dismissInstallNotice/);
   assert.match(c, /installNoticeDismissed/);
   assert.match(c, /Podés instalar Gesfut en este dispositivo\./);
   assert.match(c, /tocá Compartir y elegí «Agregar a pantalla de inicio»\./);
-  assert.match(c, /isAdminRoute/);
+  assert.match(c, /isHomeRoute/);
+  assert.match(c, /isHomeRoute = signal\(false\)/);
+  assert.doesNotMatch(c, /isAdminRoute/);
   assert.match(c, /class="install-toast"/);
   assert.match(c, /position:\s*fixed/);
   assert.doesNotMatch(c, /Instalar Gesfut<\/button>/);

@@ -4,9 +4,9 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { PwaService } from '../../core/services/pwa.service';
 
-function isAdminUrl(url: string): boolean {
+function isHomeUrl(url: string): boolean {
   const path = url.split('?')[0].split('#')[0];
-  return path === '/admin' || path.startsWith('/admin/');
+  return path === '/';
 }
 
 @Component({
@@ -133,19 +133,19 @@ function isAdminUrl(url: string): boolean {
 export class PwaStatusComponent {
   readonly pwa = inject(PwaService);
   private readonly router = inject(Router);
-  protected readonly isAdminRoute = signal(isAdminUrl(this.router.url));
+  protected readonly isHomeRoute = signal(false);
 
   constructor() {
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       takeUntilDestroyed()
-    ).subscribe(event => this.isAdminRoute.set(isAdminUrl(event.urlAfterRedirects)));
+    ).subscribe(event => this.isHomeRoute.set(isHomeUrl(event.urlAfterRedirects)));
   }
 
   protected showInstallButton(): boolean { return this.pwa.installAvailable() || this.pwa.installing(); }
   protected showIosHelp(): boolean { return this.pwa.iosInstallHelp(); }
   protected showInstallToast(): boolean {
-    if (this.pwa.standalone() || this.pwa.installNoticeDismissed() || this.isAdminRoute()) return false;
+    if (this.pwa.standalone() || this.pwa.installNoticeDismissed() || !this.isHomeRoute()) return false;
     return this.showInstallButton() || this.showIosHelp() || this.pwa.message() !== '';
   }
 }
