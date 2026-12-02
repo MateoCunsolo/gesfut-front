@@ -13,13 +13,15 @@ import { DashboardService } from '../../core/services/dashboard.service';
 import { TournamentService } from '../../core/services/tournament/tournament.service';
 import { AlertService } from '../../core/services/alert.service';
 import { TimepickerDatepickerIntegrationExample } from "../match-day/list-match-days/timePicker/timePicker.component";
+import { SetupScorebandComponent } from '../setup-shared/setup-scoreband.component';
+import { initialsOf, roundRobinText } from '../setup-shared/setup-helpers';
 
 
 @Component({
   selector: 'app-initialize-tournament',
-  imports: [FormsModule, TimepickerDatepickerIntegrationExample],
+  imports: [FormsModule, TimepickerDatepickerIntegrationExample, SetupScorebandComponent],
   templateUrl: './initialize-tournament.component.html',
-  styleUrl: './initialize-tournament.component.scss'
+  styleUrls: ['../setup-shared/setup-board.scss', './initialize-tournament.component.scss', './initialize-tournament.desktop.scss', './initialize-tournament.footer.scss']
 })
 export class InitializeTournamentComponent {
   teams: TeamResponse[] = [];
@@ -128,6 +130,8 @@ export class InitializeTournamentComponent {
   }
 
   /** La selección se guarda en localStorage por usuario + torneo; sobrevive a F5. */
+  initialsOf = initialsOf;
+  planText(): string { return roundRobinText(this.teamsTournament.length); }
   requirementText(): string { return setupRequirementText(this.teamsTournament.length); }
   private currentEmail(): string { return (typeof sessionStorage === 'undefined' ? '' : sessionStorage.getItem('email')) ?? ''; }
   private persistSelection(): void {

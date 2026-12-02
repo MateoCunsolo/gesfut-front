@@ -1,0 +1,20 @@
+/* Desktop (>= 1024 px): Programación y barra de resumen. */
+@media (min-width: 1024px) {
+  .schedule { display: flex; align-items: center; gap: 24px; margin: 0; padding: 18px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 6px 24px oklch(.25 .025 154 / .10); }
+  .schedule-copy { display: block; flex: 1; min-width: 0; }
+  .schedule h3 { display: flex; align-items: center; gap: 10px; }
+  .schedule h3 span { display: inline-flex; align-items: center; height: 24px; margin: 0; padding: 0 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); font-family: var(--font-text); font-weight: 500; font-size: 1.2rem; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .schedule p { margin: 4px 0 0; max-width: none; font-size: 1.4rem; }
+  .schedule-actions { margin: 0; flex-wrap: nowrap; align-items: center; }
+  .schedule .back-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 1.5px solid var(--primary-color); border-radius: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  .schedule .clock { flex: 0 0 auto; width: 16px; height: 16px; }
+  .schedule .text-action { padding: 0 0 0 12px; white-space: nowrap; }
+
+  /* Barra del pie: queda pegada al borde inferior del área de trabajo, al lado de la sidebar. */
+  .setup-summary { position: fixed; left: var(--admin-sidebar-w, 220px); right: 0; bottom: 0; z-index: 40; flex-wrap: nowrap; gap: 24px; height: 84px; margin: 0; padding: 0 var(--admin-content-pad, 32px); border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: 0 -8px 24px oklch(.25 .025 154 / .08); }
+  .setup-summary strong { font-family: var(--font-display); font-weight: 800; font-size: 2.4rem; line-height: 1.1; letter-spacing: .03em; text-transform: uppercase; color: var(--ink); }
+  .setup-summary span { margin-top: 0; font-size: 1.3rem; }
+  .setup-summary .sr-only-desktop { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .setup-summary .base-button { flex: 0 0 auto; width: auto; height: 52px; min-height: 52px; padding: 0 28px; border-radius: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 4px 12px oklch(.25 .025 154 / .18); }
+  .setup-summary .base-button:disabled { opacity: .4; box-shadow: none; }
+}

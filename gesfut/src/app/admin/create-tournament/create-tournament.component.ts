@@ -12,11 +12,13 @@ import { AlertService } from '../../core/services/alert.service';
 import { AuthService } from '../../core/services/manager/auth.service';
 import { SpinnerComponent } from '../../shared/spinner/spinner.component';
 import { HttpErrorResponse } from '@angular/common/http';
+import { SetupScorebandComponent } from '../setup-shared/setup-scoreband.component';
+import { initialsOf } from '../setup-shared/setup-helpers';
 @Component({
     selector: 'app-create-tournament',
-    imports: [ReactiveFormsModule, SpinnerComponent],
+    imports: [ReactiveFormsModule, SpinnerComponent, SetupScorebandComponent],
     templateUrl: './create-tournament.component.html',
-    styleUrl: './create-tournament.component.scss',
+    styleUrls: ['../setup-shared/setup-board.scss', './create-tournament.component.scss', './create-tournament.desktop.scss', './create-tournament.board.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 
@@ -33,6 +35,12 @@ export class CreateTournamentComponent {
     private cd: ChangeDetectorRef
 
   ) {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const desktop = window.matchMedia('(min-width: 1024px)');
+      const apply = () => { this.placeholder = desktop.matches ? 'Ej: Liga del Barrio' : 'Ingrese nombre del torneo'; this.cd.markForCheck(); };
+      this.placeholder = desktop.matches ? 'Ej: Liga del Barrio' : 'Ingrese nombre del torneo';
+      desktop.addEventListener?.('change', apply);
+    }
     this.createTournamentForm = this.fb.group({
       name: ['', [
         Validators.required, 
@@ -45,6 +53,23 @@ export class CreateTournamentComponent {
     
   }
 
+
+  /** Desde 1024 px el campo muestra un ejemplo; en mobile queda el texto de siempre. */
+  placeholder = 'Ingrese nombre del torneo';
+
+  /** Reglas del nombre, con el mismo criterio de los validadores reales. */
+  get rules(): { id: string; text: string; ok: boolean }[] {
+    const value = String(this.name?.value ?? '');
+    const len = value.length;
+    return [
+      { id: 'required', text: 'El nombre del torneo es obligatorio', ok: value.trim().length > 0 },
+      { id: 'length', text: 'Debe tener entre 3 y 50 caracteres', ok: len >= 3 && len <= 50 },
+      { id: 'chars', text: 'Solo puede contener letras, números y espacios', ok: len > 0 && !tournamentNameHasForbiddenChars(value) },
+    ];
+  }
+
+  get previewName(): string { return String(this.name?.value ?? '').trim(); }
+  get previewInitials(): string { return initialsOf(this.previewName); }
 
   get name() {
     return this.createTournamentForm.get('name');
