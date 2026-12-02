@@ -2,10 +2,10 @@ import '@angular/compiler';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createEnvironmentInjector, runInInjectionContext, signal } from '@angular/core';
-import { HttpErrorResponse, HttpRequest, HttpResponse, HttpHandlerFn } from '@angular/common/http';
+import { HttpContext, HttpErrorResponse, HttpRequest, HttpResponse, HttpHandlerFn } from '@angular/common/http';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { PwaService } from '../src/app/core/services/pwa.service';
-import { pwaConnectionInterceptor } from '../src/app/core/interceptors/pwa-connection.interceptor';
+import { pwaConnectionInterceptor, SKIP_CONNECTION_BANNER } from '../src/app/core/interceptors/pwa-connection.interceptor';
 
 function fixture() {
   const pwa={online:signal(true),serverUnavailable:signal(false)};
@@ -40,6 +40,26 @@ test('un 504 del service worker muestra el problema y una respuesta válida lo l
     await assert.rejects(firstValueFrom(failed));assert.equal(pwa.serverUnavailable(),true);
     const recovered=send(request,()=>of(new HttpResponse({body:{name:'Torneo'}})));
     assert.deepEqual((await firstValueFrom(recovered) as HttpResponse<unknown>).body,{name:'Torneo'});
+    assert.equal(pwa.serverUnavailable(),false);
+  } finally {injector.destroy();}
+});
+
+test('un error de red notifica el banner si no se pide omitirlo', async()=>{
+  const {injector,pwa,send}=fixture();
+  try {
+    const request=new HttpRequest('GET','/api/v1/auth/google/config');
+    const failed=send(request,()=>throwError(()=>new HttpErrorResponse({status:0,statusText:'Unknown Error'})));
+    await assert.rejects(firstValueFrom(failed),(error:HttpErrorResponse)=>error.status===0);
+    assert.equal(pwa.serverUnavailable(),true);
+  } finally {injector.destroy();}
+});
+
+test('SKIP_CONNECTION_BANNER evita el banner y propaga el error', async()=>{
+  const {injector,pwa,send}=fixture();
+  try {
+    const request=new HttpRequest('GET','/api/v1/auth/google/config',{context:new HttpContext().set(SKIP_CONNECTION_BANNER,true)});
+    const failed=send(request,()=>throwError(()=>new HttpErrorResponse({status:0,statusText:'Unknown Error'})));
+    await assert.rejects(firstValueFrom(failed),(error:HttpErrorResponse)=>error.status===0);
     assert.equal(pwa.serverUnavailable(),false);
   } finally {injector.destroy();}
 });
