@@ -10,10 +10,12 @@ import { TopYellowCardResponse } from '../../core/models/topYellowCardsResponse'
 import { TopRedCardsResponse } from '../../core/models/topRedCardsResponse';
 import { forkJoin, Subscription } from 'rxjs';
 import { AlertService } from '../../core/services/alert.service';
+import { adminDesktopSignal } from '../../core/utils/admin-desktop';
+import { TablaDesktopComponent } from '../tabla-desktop/tabla-desktop.component';
 
 @Component({
   selector: 'app-leaderboard',
-  imports: [CommonModule],
+  imports: [CommonModule, TablaDesktopComponent],
   templateUrl: './leaderboard.component.html',
   styleUrl: './leaderboard.component.scss'
 })
@@ -27,6 +29,8 @@ export class LeaderboardComponent {
   idChampionOfPlayoffs: number = 0;
   idChampionOfTournament: number = 0;
   code: string = '';
+  /** Tanda 3a: tablero de escritorio (organizador, >= 1024 px). Debajo queda la vista mobile de siempre. */
+  readonly desktop = adminDesktopSignal();
   private readonly destroyRef = inject(DestroyRef);
   private statsSubscription?: Subscription;
 

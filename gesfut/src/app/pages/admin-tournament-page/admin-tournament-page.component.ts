@@ -22,10 +22,11 @@ import { NamesTeamsComponent } from '../../admin/list-teams/names-teams.componen
 import { RecapComponent } from '../../guest/recap/recap.component';
 import { TournamentHomeComponent } from '../../admin/tournament-home/tournament-home.component';
 import { adminDesktopSignal } from '../../core/utils/admin-desktop';
+import { ShareViewComponent } from '../../admin/share-view/share-view.component';
 
 @Component({
   selector: 'app-admin-tournament-page',
-  imports: [CommonModule, AddPlayerComponent, NavbarComponent, CreateTeamComponent, RecapComponent, TournamentHomeComponent, ListTeamsTournamentsComponent, TournamentDashboardComponent, InitializeTournamentComponent, ListMatchDaysComponent, LoadResultComponent, LastsMatchesComponent, LeaderboardComponent, PrizeDashboardComponent],
+  imports: [CommonModule, AddPlayerComponent, NavbarComponent, CreateTeamComponent, RecapComponent, TournamentHomeComponent, ListTeamsTournamentsComponent, TournamentDashboardComponent, InitializeTournamentComponent, ListMatchDaysComponent, LoadResultComponent, LastsMatchesComponent, LeaderboardComponent, PrizeDashboardComponent, ShareViewComponent],
   templateUrl: './admin-tournament-page.component.html',
   styleUrl: './admin-tournament-page.component.scss'
 })

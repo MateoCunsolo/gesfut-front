@@ -1,3 +1,6 @@
+@if (desktop()) {
+<app-tabla-desktop [tournament]="tournament" [topScorers]="topScorers" [topYellowCards]="topYellowCards" [topRedCards]="topRedCards" [statsLoaded]="statsLoaded" [championOfLeagueId]="idChampionOfTournament" [championOfPlayoffsId]="idChampionOfPlayoffs" />
+} @else {
 <section>
   <header class="page-heading"><h2>Clasificación</h2><p>Tocá un equipo para ver sus estadísticas.</p></header>
   <div class="standings"><table><caption class="sr-only">Clasificación de los equipos del torneo</caption><thead><tr><th scope="col">#</th><th scope="col">Equipo</th><th scope="col"><abbr title="Partidos jugados">PJ</abbr></th><th scope="col"><abbr title="Diferencia de gol">DG</abbr></th><th scope="col">Pts</th></tr></thead><tbody>
@@ -13,3 +16,4 @@
     <section class="ranking-group"><h3>Rojas <span class="card-dot red" aria-hidden="true"></span></h3><ol>@for(player of topRedCards;track $index){<li><span><strong>{{player.playerName}}</strong><small>{{player.teamName}}</small></span><b>{{player.redCards}}</b></li>}@empty{<li class="ranking-empty">{{statsLoaded ? 'Todavía no hay rojas registradas.' : 'Cargando rojas…'}}</li>}</ol></section>
   </div>
 </section>
+}

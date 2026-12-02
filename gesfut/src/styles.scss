@@ -429,3 +429,5 @@ app-root .title {margin-bottom:12px;}
 }
 @media (min-width: 1280px) { app-root.admin-frame { --admin-sidebar-w: 240px; } }
 @media (min-width: 1440px) { app-root.admin-frame { --admin-sidebar-w: 256px; --admin-content-pad: 48px; } }
+/* Tanda 3a: Tabla y Compartir traen su propia cabecera de torneo; la barra de secciones y el titulo de mobile no se repiten en desktop. */
+@media (min-width: 1024px) { app-root.admin-frame:has(app-tabla-desktop, app-share-view) app-navbar { display: none; } }
