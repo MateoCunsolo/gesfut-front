@@ -3,8 +3,6 @@ import { Routes} from '@angular/router';
 import { adminAuthGuard } from './core/guards/admin-auth.guard';
 import { isAuthGuard } from './core/guards/is-auth.guard';
 
-import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
-
 /**
  * D3: alias de las pantallas de auth. Redirigen con pathMatch 'full' (conservan query params y fragment) y van antes de
  * 'auth' y de ':code', para que "login", "signup" y "register" no se tomen como código de torneo.

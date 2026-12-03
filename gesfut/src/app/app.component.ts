@@ -1,4 +1,4 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, Injector, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -6,7 +6,6 @@ import { HeaderComponent } from "./shared/header/header.component";
 import { PwaStatusComponent } from './shared/pwa-status/pwa-status.component';
 import { AdminSidebarComponent, AdminTopbarComponent } from './shared/admin-shell/admin-shell.component';
 import { FooterComponent } from "./shared/footer/footer.component";
-import { AlertService } from './core/services/alert.service';
 import { SessionService } from './core/services/manager/session.service';
 import { applyAccountSwitchReload, ME_NETWORK_MESSAGE, readSessionAccount, sessionAccountChanged, sessionAccountHash } from './core/utils/session-account';
 
@@ -23,8 +22,10 @@ export class AppComponent {
   accountSwitchNotice = false;
   private reloadBusy = false;
   private readonly sessionService = inject(SessionService);
-  private readonly alertService = inject(AlertService);
+  private readonly injector = inject(Injector);
   private readonly router = inject(Router);
+  /** Pulido bundle: AlertService se pide recien al primer aviso y sale del bundle inicial. */
+  private errorAlert(message: string): void { void import('./core/services/alert.service').then(m => this.injector.get(m.AlertService).errorAlert(message)); }
   /** D1: rutas /admin/** usan el cascarón de desktop (sidebar + barra) a partir de 1024 px. */
   isAdminRoute = isAdminPathname();
 
@@ -74,7 +75,7 @@ export class AppComponent {
     const local = typeof localStorage !== 'undefined' ? localStorage : null;
     if (!session || !local) {
       this.reloadBusy = false;
-      this.alertService.errorAlert(ME_NETWORK_MESSAGE);
+      this.errorAlert(ME_NETWORK_MESSAGE);
       return;
     }
     void applyAccountSwitchReload({
@@ -102,9 +103,9 @@ export class AppComponent {
         this.sessionService.expireSession();
         return;
       }
-      this.alertService.errorAlert(ME_NETWORK_MESSAGE);
+      this.errorAlert(ME_NETWORK_MESSAGE);
     }).catch(() => {
-      this.alertService.errorAlert(ME_NETWORK_MESSAGE);
+      this.errorAlert(ME_NETWORK_MESSAGE);
     }).finally(() => {
       this.reloadBusy = false;
     });

@@ -1,5 +1,6 @@
 <a class="skip-link" href="#main-content" (click)="skipToContent($event)">Saltar al contenido</a>
-@if (isAdminRoute) { <app-admin-sidebar /> }
+<!-- Pulido bundle: el cascaron admin (sidebar + barra) y el estado PWA se piden en lazy y salen del bundle inicial. El placeholder reserva el hueco para no mover el contenido. -->
+@if (isAdminRoute) { @defer (on immediate) { <app-admin-sidebar /> } @placeholder { <div class="admin-shell-ph" aria-hidden="true"></div> } }
 <!-- D1: bajo 1024 .app-column es display:contents y la plantilla queda igual que antes. -->
 <div class="app-column">
 @if (accountSwitchNotice) {
@@ -9,8 +10,8 @@
   </div>
 }
 <app-header></app-header>
-@if (isAdminRoute) { <app-admin-topbar /> }
-<app-pwa-status></app-pwa-status>
+@if (isAdminRoute) { @defer (on immediate) { <app-admin-topbar /> } @placeholder { <div class="admin-topbar-ph" aria-hidden="true"></div> } }
+@defer (on immediate) { <app-pwa-status></app-pwa-status> }
 <main class="app-content" id="main-content" tabindex="-1"><router-outlet/></main>
 <app-footer></app-footer>
 </div>

@@ -418,7 +418,11 @@ app-root .title {margin-bottom:12px;}
 /* ==================================== D1: CASCARON DEL ADMIN (>= 1024 px) ==================================== */
 /* Bajo 1024 .app-column no genera caja y la plantilla mobile queda igual (header, nav inferior, Volver, footer). */
 .app-column { display: contents; }
+/* Pulido bundle: huecos mientras llega en lazy la sidebar y la barra del admin (solo desktop). */
+.admin-shell-ph, .admin-topbar-ph { display: none; }
 @media (min-width: 1024px) {
+  .admin-shell-ph { display: block; position: sticky; top: 0; align-self: flex-start; flex: 0 0 var(--admin-sidebar-w, 220px); width: var(--admin-sidebar-w, 220px); height: 100dvh; background: var(--primary-color); }
+  .admin-topbar-ph { display: block; height: 64px; background: var(--surface); border-bottom: 1px solid var(--line); box-sizing: border-box; }
   app-root.admin-frame { flex-direction: row; align-items: stretch; --admin-sidebar-w: 220px; --admin-content-pad: 32px; }
   app-root.admin-frame > .app-column { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: 100dvh; }
   app-root.admin-frame app-header, app-root.admin-frame app-footer { display: none; }

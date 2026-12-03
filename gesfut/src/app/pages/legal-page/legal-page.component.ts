@@ -1,13 +1,14 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, HostListener, afterNextRender, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { desktopAuthLayout } from '../../shared/auth-shell/auth-shell.component';
 import { PitchLinesComponent } from '../../shared/support/pitch-lines.component';
-import { activeLegalSection, legalSectionFromPath, LEGAL_SECTIONS, LegalSectionId } from './legal-sections';
+import { activeLegalSection, legalSectionFromPath, LEGAL_CONTENT, LEGAL_SECTIONS, LEGAL_UPDATED, LegalSectionId } from './legal-sections';
 
 /** Paginas publicas /terminos y /privacidad. Terminos beta aprobados. Desde 1024 px: hero con indice lateral (Tanda 4). */
 @Component({
   selector: 'app-legal-page',
-  imports: [RouterLink, PitchLinesComponent],
+  imports: [RouterLink, NgTemplateOutlet, PitchLinesComponent],
   templateUrl: './legal-page.component.html',
   styleUrl: './legal-page.component.scss',
 })
@@ -19,6 +20,9 @@ export class LegalPageComponent {
   readonly contactEmail = 'contacto@gesfut.site';
   readonly desktop = desktopAuthLayout();
   readonly sections = LEGAL_SECTIONS;
+  /** Mismas clausulas y misma fecha en desktop y mobile. */
+  readonly content = LEGAL_CONTENT;
+  readonly updated = LEGAL_UPDATED;
   readonly year = new Date().getFullYear();
   readonly active = signal<LegalSectionId>(legalSectionFromPath(this.route.snapshot.routeConfig?.path));
   /** Con sesion abierta el boton de la cabecera lleva al panel en vez de al ingreso. */

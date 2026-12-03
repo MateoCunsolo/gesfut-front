@@ -1,4 +1,4 @@
-import { AlertService } from '../services/alert.service';
+import type { AlertService } from '../services/alert.service';
 
 /** Link público del torneo: /<código> (vista de solo lectura, sin login). */
 export function tournamentPublicLink(code: string, origin: string = window.location.origin): string {

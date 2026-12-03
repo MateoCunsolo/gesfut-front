@@ -9,7 +9,7 @@
     <div class="ld-wrap ld-hero">
       <p class="ld-kicker">Legal · Gesfut</p>
       <h1>Términos de uso y Política de privacidad</h1>
-      <p class="ld-meta"><span class="ld-chip">En beta</span><span>Última actualización: diciembre 2026 · Equipo Gesfut</span></p>
+      <p class="ld-meta"><span class="ld-chip">En beta</span><span>Última actualización: {{ updated }} · Equipo Gesfut</span></p>
     </div>
   </div>
   <div class="ld-wrap ld-body">
@@ -21,33 +21,7 @@
     </nav>
     <article class="ld-prose">
       <div class="ld-inner">
-        <h2 id="terminos">Términos de uso</h2>
-        <p>Gesfut es un proyecto en desarrollo y por ahora es gratis. Al usarlo aceptás que:</p>
-        <ul>
-          <li>La app se ofrece “tal cual está”, sin garantías. Puede tener errores, cortes o perder datos, así que guardá por tu lado lo que te importe.</li>
-          <li>Gesfut no se hace responsable por daños, pérdidas ni problemas que surjan del uso de la app, de los torneos, de los partidos ni de lo que pase entre los usuarios.</li>
-          <li>Podemos cambiar, pausar o cerrar la app (o cualquier función) en cualquier momento y sin aviso.</li>
-          <li>Estos términos pueden cambiar. Si seguís usando la app, aceptás la versión vigente.</li>
-          <li>Todos los derechos sobre Gesfut, su marca y su contenido están reservados.</li>
-        </ul>
-        <h2 id="privacidad">Política de privacidad</h2>
-        <p>Guardamos solo lo necesario para que la app funcione:</p>
-        <ul>
-          <li>El nombre y el correo de tu cuenta de organizador.</li>
-          <li>Los datos del torneo que cargás: equipos, jugadores, partidos, resultados y horarios.</li>
-        </ul>
-        <p>No los vendemos ni los compartimos. Si querés que los borremos, escribinos a <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a> y lo hacemos.</p>
-        <h2 id="cuenta">Uso de la cuenta</h2>
-        <ul>
-          <li>No se permite usar Gesfut para nada ilegal, ofensivo ni para molestar a otros. Podemos dar de baja cuentas que lo hagan.</li>
-          <li>Cada persona es responsable de su cuenta y de elegir una contraseña segura.</li>
-          <li>Si olvidás tu contraseña, podés recuperar el acceso con el correo de la cuenta.</li>
-        </ul>
-        <h2 id="datos">Datos de torneos y equipos</h2>
-        <ul>
-          <li>Cada organizador es responsable de su torneo, de los datos que carga y de tener permiso de los jugadores para cargarlos.</li>
-          <li>Los equipos y jugadores pueden ver fixture, tabla y resultados con el link público del torneo, sin necesidad de una cuenta.</li>
-        </ul>
+        <ng-container *ngTemplateOutlet="clauses" />
         <div class="ld-contact" id="contacto"><b>Contacto</b><span>Equipo Gesfut</span><a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a></div>
       </div>
     </article>
@@ -59,18 +33,22 @@
   <article class="legal-card">
     <h1 class="title">{{ title }}</h1>
     <h2 class="beta">Gesfut está en beta 🧪</h2>
-    <p>Gesfut es un proyecto en desarrollo y por ahora es gratis. Al usarlo aceptás que:</p>
-    <ul>
-      <li>La app se ofrece "tal cual está", sin garantías. Puede tener errores, cortes o perder datos, así que guardá por tu lado lo que te importe.</li>
-      <li>Gesfut no se hace responsable por daños, pérdidas ni problemas que surjan del uso de la app, de los torneos, de los partidos ni de lo que pase entre los usuarios.</li>
-      <li>Podemos cambiar, pausar o cerrar la app (o cualquier función) en cualquier momento y sin aviso.</li>
-      <li>Cada organizador es responsable de su torneo, de los datos que carga y de tener permiso de los jugadores para cargarlos.</li>
-      <li>No se permite usar Gesfut para nada ilegal, ofensivo ni para molestar a otros. Podemos dar de baja cuentas que lo hagan.</li>
-      <li>Tus datos: guardamos solo lo necesario para que la app funcione (nombre, mail y datos del torneo). No los vendemos ni los compartimos. Si querés que los borremos, escribinos y lo hacemos.</li>
-      <li>Estos términos pueden cambiar. Si seguís usando la app, aceptás la versión vigente.</li>
-    </ul>
-    <p>Todos los derechos sobre Gesfut, su marca y su contenido están reservados.</p>
+    <p class="legal-updated">Última actualización: {{ updated }}</p>
+    <ng-container *ngTemplateOutlet="clauses" />
     <p>Contacto: <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a></p>
   </article>
 </section>
 }
+<!-- Unica fuente de clausulas (legal-sections.ts): desktop y mobile muestran el mismo texto. -->
+<ng-template #clauses>
+  @for (sec of content; track sec.id) {
+    <h2 [id]="sec.id">{{ sec.title }}</h2>
+    @for (b of sec.blocks; track $index) {
+      @switch (b.kind) {
+        @case ('p') { <p>{{ b.text }}</p> }
+        @case ('ul') { <ul>@for (item of b.items; track $index) { <li>{{ item }}</li> }</ul> }
+        @case ('mail') { <p>{{ b.before }}<a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>{{ b.after }}</p> }
+      }
+    }
+  }
+</ng-template>
