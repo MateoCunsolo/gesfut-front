@@ -133,7 +133,8 @@ function isHomeUrl(url: string): boolean {
 export class PwaStatusComponent {
   readonly pwa = inject(PwaService);
   private readonly router = inject(Router);
-  protected readonly isHomeRoute = signal(false);
+  /** Parte de la URL actual si la primera navegacion ya termino (con el chunk diferido el componente nace despues y el Toast A debe salir en el primer paint). Antes del primer NavigationEnd router.url vale '/' aunque se vaya a otra ruta: ahi arranca en false y lo fija el NavigationEnd. */
+  protected readonly isHomeRoute = signal(this.router.navigated && isHomeUrl(this.router.url));
 
   constructor() {
     this.router.events.pipe(
