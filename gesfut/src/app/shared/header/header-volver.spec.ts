@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { HeaderComponent } from './header.component';
 
@@ -11,10 +12,10 @@ describe('HeaderComponent · Volver al panel central (H-1)', () => {
     const tournaments = jasmine.createSpyObj('TournamentService', ['setTeamsToInitTournament', 'setDateToInitTournament', 'setNewTeamToInitTournament']);
     const router = jasmine.createSpyObj('Router', ['navigateByUrl']);
     router.navigateByUrl.and.returnValue(navigation);
-    const header = new HeaderComponent(tournaments, {} as never, router, {} as never, dashboard);
+    const header = TestBed.runInInjectionContext(() => new HeaderComponent(tournaments, {} as never, router, {} as never, dashboard));
     header.isRouteTorunament = true;
     header.lastTournamentClickedName = 'Liga';
-    return { header, dashboard, router };
+    return { header, dashboard, router, haveParticipants };
   }
 
   it('si el guard cancela (o Esc) no toca la vista del torneo ni el encabezado', async () => {
@@ -23,6 +24,7 @@ describe('HeaderComponent · Volver al panel central (H-1)', () => {
     await Promise.resolve(); await Promise.resolve();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/admin');
     expect(dashboard.setActiveTournamentComponent).not.toHaveBeenCalled();
+    expect(dashboard.setActiveDashboardAdminComponent).not.toHaveBeenCalled();
     expect(header.isRouteTorunament).toBeTrue();
     expect(header.lastTournamentClickedName).toBe('Liga');
   });
@@ -32,6 +34,7 @@ describe('HeaderComponent · Volver al panel central (H-1)', () => {
     header.changeComponent('dashboard-principal');
     await Promise.resolve(); await Promise.resolve();
     expect(dashboard.setActiveTournamentComponent).toHaveBeenCalledWith('dashboard');
+    expect(dashboard.setActiveDashboardAdminComponent).toHaveBeenCalledWith('dashboard');
     expect(header.isRouteTorunament).toBeFalse();
     expect(header.lastTournamentClickedName).toBe('');
   });
@@ -41,6 +44,28 @@ describe('HeaderComponent · Volver al panel central (H-1)', () => {
     header.changeComponent('dashboard');
     expect(router.navigateByUrl).not.toHaveBeenCalled();
     expect(dashboard.setActiveTournamentComponent).toHaveBeenCalledWith('dashboard');
+  });
+
+  it('si la navegacion falla no rompe el flujo: loguea y no cambia la vista', async () => {
+    const spy = spyOn(console, 'error');
+    const { header, dashboard } = setup(Promise.reject(new Error('boom')));
+    header.changeComponent('dashboard-principal');
+    for (let i = 0; i < 4; i++) await Promise.resolve();
+    expect(spy).toHaveBeenCalled();
+    expect(dashboard.setActiveTournamentComponent).not.toHaveBeenCalled();
+    expect(dashboard.setActiveDashboardAdminComponent).not.toHaveBeenCalled();
+    expect(header.isRouteTorunament).toBeTrue();
+  });
+
+  it('no acumula suscripciones a haveParticipants$ con cada clic', async () => {
+    const { header, dashboard, haveParticipants } = setup(Promise.resolve(true));
+    header.changeComponent('dashboard');
+    header.changeComponent('dashboard');
+    header.changeComponent('dashboard');
+    dashboard.setActiveTournamentComponent.calls.reset();
+    haveParticipants.next(true);
+    expect(dashboard.setActiveTournamentComponent).toHaveBeenCalledTimes(1);
+    expect(dashboard.setActiveTournamentComponent).toHaveBeenCalledWith('recap');
   });
 
   describe('wordmark «GESFUT» (goHome)', () => {

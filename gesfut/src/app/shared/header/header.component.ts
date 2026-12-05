@@ -1,6 +1,8 @@
 import { Router } from '@angular/router';
 import { SessionService } from '../../core/services/manager/session.service';
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { Subscription } from 'rxjs';
 import { UserComponent } from '../../shared/user/user.component';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { ActivatedRoute } from '@angular/router';
@@ -21,6 +23,9 @@ export class HeaderComponent {
   noIsAdmin: boolean = true;
   guest: boolean = false;
   code: string = '';
+  private readonly destroyRef = inject(DestroyRef);
+  /** Una sola suscripcion a haveParticipants$: la ultima vista pedida gana y no se acumulan con cada clic. */
+  private viewSub?: Subscription;
 
   constructor( private tournamentService: TournamentService,private sessionService: SessionService, private route: Router, private activatedRoute: ActivatedRoute, private dashboardService: DashboardService) { }
 
@@ -31,15 +36,15 @@ export class HeaderComponent {
     this.tournamentService.setNewTeamToInitTournament(recetTeam)
     if (component === 'dashboard-principal') {
       component = 'dashboard';
-      this.dashboardService.setActiveDashboardAdminComponent(component);
-      // H-1: el guard (canDeactivate de load-result) pregunta durante la navegacion. La vista del torneo solo cambia si la navegacion se concreta;
-      // si se cancela (o Esc) queda en load-result con los cambios intactos.
-      void this.route.navigateByUrl('/admin').then(left => {
+      // H-1: el guard (canDeactivate de load-result) pregunta durante la navegacion. Nada cambia (ni el panel ni la vista del torneo)
+      // si se cancela (o Esc): queda en load-result con los cambios intactos. Un error de navegacion tampoco cambia la vista.
+      this.route.navigateByUrl('/admin').then(left => {
         if (!left) return;
+        this.dashboardService.setActiveDashboardAdminComponent(component);
         this.isRouteTorunament = false;
         this.lastTournamentClickedName = '';
         this.showTournamentComponent(component);
-      });
+      }).catch(error => console.error('No se pudo volver al panel central', error));
       return;
     }
     this.showTournamentComponent(component);
@@ -54,7 +59,8 @@ export class HeaderComponent {
   }
 
   private showTournamentComponent(component: string) {
-    this.dashboardService.haveParticipants$.subscribe({
+    this.viewSub?.unsubscribe();
+    this.viewSub = this.dashboardService.haveParticipants$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: boolean) => {
         if (response) {
           this.dashboardService.setActiveTournamentComponent('recap');
