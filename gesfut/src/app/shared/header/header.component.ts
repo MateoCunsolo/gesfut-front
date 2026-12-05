@@ -32,10 +32,21 @@ export class HeaderComponent {
     if (component === 'dashboard-principal') {
       component = 'dashboard';
       this.dashboardService.setActiveDashboardAdminComponent(component);
-      this.isRouteTorunament = false;
-      this.route.navigateByUrl('/admin');
-      this.lastTournamentClickedName = '';
+      // H-1: el guard (canDeactivate de load-result) pregunta durante la navegacion. La vista del torneo solo cambia si la navegacion se concreta;
+      // si se cancela (o Esc) queda en load-result con los cambios intactos.
+      void this.route.navigateByUrl('/admin').then(left => {
+        if (!left) return;
+        this.isRouteTorunament = false;
+        this.lastTournamentClickedName = '';
+        this.showTournamentComponent(component);
+      });
+      return;
     }
+    this.showTournamentComponent(component);
+    this.dashboardService.setActiveDashboardAdminComponent(component);
+  }
+
+  private showTournamentComponent(component: string) {
     this.dashboardService.haveParticipants$.subscribe({
       next: (response: boolean) => {
         if (response) {
@@ -45,7 +56,6 @@ export class HeaderComponent {
         }
       }
     });
-    this.dashboardService.setActiveDashboardAdminComponent(component);
   }
 
 
