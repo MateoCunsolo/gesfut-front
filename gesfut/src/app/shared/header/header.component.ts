@@ -46,6 +46,13 @@ export class HeaderComponent {
     this.dashboardService.setActiveDashboardAdminComponent(component);
   }
 
+  /** Wordmark «GESFUT»: no navega, cambia la vista; antes pregunta (load-result con cambios) y solo cambia si deja salir. */
+  goHome() {
+    void Promise.resolve(this.dashboardService.canLeaveView()).then(canLeave => {
+      if (canLeave) this.changeComponent('dashboard');
+    });
+  }
+
   private showTournamentComponent(component: string) {
     this.dashboardService.haveParticipants$.subscribe({
       next: (response: boolean) => {

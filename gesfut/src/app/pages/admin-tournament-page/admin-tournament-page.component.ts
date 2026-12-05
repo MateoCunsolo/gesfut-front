@@ -57,6 +57,7 @@ export class AdminTournamentPageComponent  {
   private forceRefresh = false;
 
   ngOnInit() {
+    this.destroyRef.onDestroy(this.dashboardService.registerViewLeaveCheck(() => this.canLeave()));
     this.dashboardService.activeTournamentComponent$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(component => this.activeComponent = component);
