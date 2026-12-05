@@ -6,6 +6,7 @@ import { HeaderComponent } from "./shared/header/header.component";
 import { PwaStatusComponent } from './shared/pwa-status/pwa-status.component';
 import { AdminSidebarComponent, AdminTopbarComponent } from './shared/admin-shell/admin-shell.component';
 import { FooterComponent } from "./shared/footer/footer.component";
+import { PwaService } from './core/services/pwa.service';
 import { SessionService } from './core/services/manager/session.service';
 import { applyAccountSwitchReload, ME_NETWORK_MESSAGE, readSessionAccount, sessionAccountChanged, sessionAccountHash } from './core/utils/session-account';
 
@@ -23,6 +24,8 @@ export class AppComponent {
   private reloadBusy = false;
   private readonly sessionService = inject(SessionService);
   private readonly injector = inject(Injector);
+  /** Pulido bundle (M1): app-pwa-status llega en lazy; PwaService se instancia al arrancar para no perder beforeinstallprompt con red lenta. */
+  private readonly pwa = inject(PwaService);
   private readonly router = inject(Router);
   /** Pulido bundle: AlertService se pide recien al primer aviso y sale del bundle inicial. */
   private errorAlert(message: string): void { void import('./core/services/alert.service').then(m => this.injector.get(m.AlertService).errorAlert(message)); }

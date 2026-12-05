@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { throwError } from 'rxjs';
 import { AppComponent } from './app.component';
 import { AlertService } from './core/services/alert.service';
+import { PwaService } from './core/services/pwa.service';
 import { SessionService } from './core/services/manager/session.service';
 
 @Component({ selector: 'app-header', standalone: true, template: '' })
@@ -37,6 +38,7 @@ describe('AppComponent', () => {
       imports: [AppComponent],
       providers: [
         { provide: SessionService, useValue: { getCurrentUser, expireSession } },
+        { provide: PwaService, useValue: {} },
         { provide: AlertService, useValue: { errorAlert: jasmine.createSpy('errorAlert') } },
       ],
     }).overrideComponent(AppComponent, {

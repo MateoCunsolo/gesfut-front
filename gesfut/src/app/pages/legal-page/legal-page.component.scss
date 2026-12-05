@@ -1,7 +1,7 @@
 .legal{display:flex;justify-content:center;padding:40px 16px;min-height:70dvh;background:var(--bg-color);}
 .legal-card{width:100%;max-width:720px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;}
 .title{font-size:2.6rem;color:var(--ink);margin-bottom:8px;}
-.legal-card h2{font-size:1.8rem;color:var(--ink);margin:16px 0 12px;}
+.legal-card h2{font-size:1.8rem;color:var(--ink);margin:16px 0 12px;scroll-margin-top:72px;}/* header sticky de mobile: min-height 64px + aire */
 .legal-card .legal-updated{margin:0 0 4px;}
 .legal-card p,.legal-card li{font-size:1.6rem;color:var(--muted);line-height:1.45;margin:0 0 12px;}
 .legal-card ul{margin:0 0 12px;padding-left:1.2em;}
